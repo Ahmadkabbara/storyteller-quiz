@@ -1,4 +1,310 @@
 {
+  "salih_camel": {
+    "title": "The Miracle of the Rock: Prophet Salih & The She-Camel",
+    "surah": "Surah Hud (11:61–68)",
+    "questions": [
+      {
+        "id": 1,
+        "question": "In which Surah is this story of Salih found?",
+        "options": [
+          "Surah Nuh",
+          "Surah Hud",
+          "Surah Qaf",
+          "Surah Taha"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 2,
+        "question": "What was the name of Salih's mighty tribe?",
+        "options": [
+          "Madyan",
+          "Thamud",
+          "Ninawa",
+          "Sabaa"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 3,
+        "question": "Where did the people of Thamud carve homes?",
+        "options": [
+          "Deep beneath lakes",
+          "High inside trees",
+          "Into solid mountains",
+          "Across sandy dunes"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 4,
+        "question": "How did the tribe view Salih before prophethood?",
+        "options": [
+          "An angry rival",
+          "A poor vagrant",
+          "A man of hope",
+          "A quiet guest"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 5,
+        "question": "What divine title closes verse 11:61?",
+        "options": [
+          "High and Watching",
+          "Near and Answering",
+          "Loud and Fearsome",
+          "Rich and Powerful"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 6,
+        "question": "Why did the leaders turn against Salih?",
+        "options": [
+          "He broke their wells",
+          "He left their valley",
+          "Stopped idol worship",
+          "He taxed their homes"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 7,
+        "question": "What miracle did Thamud challenge Salih to show?",
+        "options": [
+          "Fire from ocean",
+          "Camel from a rock",
+          "Rain from desert",
+          "Gold from a tree"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 8,
+        "question": "How did Allah bring forth the She-Camel?",
+        "options": [
+          "From a dark cloud",
+          "Out of solid stone",
+          "Out of a dry well",
+          "From a river bank"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 9,
+        "question": "What did Salih call the miraculous camel?",
+        "options": [
+          "Gift of the desert",
+          "Queen of the sands",
+          "She-Camel of Allah",
+          "Beast of the valley"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 10,
+        "question": "What did Salih command regarding the camel?",
+        "options": [
+          "Lock her in cages",
+          "Ride her to Egypt",
+          "Let her eat freely",
+          "Sell her for gold"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 11,
+        "question": "How was water at the well shared fairly?",
+        "options": [
+          "Every single month",
+          "Only after sunrise",
+          "Taking daily turns",
+          "Every Friday night"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 12,
+        "question": "What warning did Salih give against harming her?",
+        "options": [
+          "Loss of trade",
+          "Swift torment",
+          "Winter storms",
+          "Broken houses"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 13,
+        "question": "What evil crime did the wicked plotters commit?",
+        "options": [
+          "Stole gold saddles",
+          "Hid her young baby",
+          "Slew the She-Camel",
+          "Burned small tents"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 14,
+        "question": "How did the people treat Salih's warning?",
+        "options": [
+          "Begged for pardon",
+          "Packed their bags",
+          "Defied the command",
+          "Locked the gates"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 15,
+        "question": "How many days were given as a final countdown?",
+        "options": [
+          "Three days",
+          "Seven days",
+          "Forty days",
+          "Twelve days"
+        ],
+        "answer": 0,
+        "time": 15
+      },
+      {
+        "id": 16,
+        "question": "What did Salih say to enjoy for those days?",
+        "options": [
+          "Their green gardens",
+          "Their golden coins",
+          "Their stone homes",
+          "Their fast horses"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 17,
+        "question": "How did Salih describe the promised punishment?",
+        "options": [
+          "An empty threat",
+          "Cannot be false",
+          "Many years away",
+          "Easy to bargain"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 18,
+        "question": "Who was saved when the divine command arrived?",
+        "options": [
+          "Rich town elders",
+          "Skilled stone masons",
+          "Salih & believers",
+          "Trained guardsmen"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 19,
+        "question": "What finally destroyed the wrongdoers of Thamud?",
+        "options": [
+          "A roaring flood",
+          "A mighty blast",
+          "A lava volcano",
+          "A freezing hail"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 20,
+        "question": "Where did the wrongdoers collapse motionless?",
+        "options": [
+          "Deep beneath waves",
+          "Inside their homes",
+          "Along empty trails",
+          "Upon wooden decks"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 21,
+        "question": "Did their stone walls save them from harm?",
+        "options": [
+          "Yes, half survived",
+          "Yes, all escaped",
+          "No, none escaped",
+          "Only kings lived"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 22,
+        "question": "How did the verse describe their vanished city?",
+        "options": [
+          "Built even taller",
+          "Filled with songs",
+          "As if never lived",
+          "Crowned with gold"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 23,
+        "question": "Why were Salih and believers spared that day?",
+        "options": [
+          "Fast desert horses",
+          "Deep mountain caves",
+          "Mercy from Allah",
+          "Strong iron shields"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 24,
+        "question": "What kind act is taught by this story?",
+        "options": [
+          "Mocking the weak",
+          "Mercy to animals",
+          "Building big walls",
+          "Hoarding fresh milk"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 25,
+        "question": "What is the greatest lesson of Prophet Salih?",
+        "options": [
+          "Carve tall stone halls",
+          "Ignore kind warnings",
+          "Obey Allah right away",
+          "Guard your gold coins"
+        ],
+        "answer": 2,
+        "time": 15
+      }
+    ]
+  },
   "nuh_ark": {
     "title": "The Great Deluge: Prophet Nuh & The Miraculous Ark (25 Qs)",
     "surah": "Surah Hud (11:36–49)",

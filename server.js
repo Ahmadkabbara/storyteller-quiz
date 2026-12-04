@@ -58,7 +58,7 @@ async function sendNotificationEmail(reg) {
     const payload = {
       _subject: `🎉 New Event RSVP: ${reg.parentName} (${reg.kidsCount} Children)`,
       _template: 'table',
-      'Event': reg.eventTitle || 'Prophet Nuh & The Miraculous Ark (Surah Hud)',
+      'Event': reg.eventTitle || 'Prophet Salih & The She-Camel (Surah Hud)',
       'Parent Name': reg.parentName,
       'Email': reg.email,
       'Phone': reg.phone || 'Not provided',
@@ -109,8 +109,8 @@ app.post('/api/register', (req, res) => {
       kidsCount: parseInt(kidsCount, 10) || 1,
       kidsNames: (kidsNames || '').trim(),
       notes: (notes || '').trim(),
-      eventTitle: eventTitle || 'The Great Deluge: Prophet Nuh & The Miraculous Ark',
-      date: 'Saturday, November 28, 2026',
+      eventTitle: eventTitle || 'The Miracle of the Rock: Prophet Salih & The She-Camel',
+      date: 'Saturday, December 5, 2026',
       time: '6:00 PM',
       registeredAt: new Date().toISOString()
     };
@@ -198,7 +198,7 @@ io.on('connection', (socket) => {
   // ================= HOST EVENTS =================
   socket.on('host:create_game', ({ storyKey }, callback) => {
     questionBank = loadQuestionBank();
-    const story = questionBank[storyKey] || questionBank['nuh_ark'] || Object.values(questionBank)[0];
+    const story = questionBank[storyKey] || questionBank['salih_camel'] || Object.values(questionBank)[0];
 
     if (!story || !story.questions || story.questions.length === 0) {
       return callback({ success: false, error: 'No questions found for this story.' });
