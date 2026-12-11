@@ -416,6 +416,7 @@
       </div>
 
       <div class="question-card">
+        <div id="questionTimerBadge" style="display: inline-block; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4);">⏳ Read carefully: 7s</div>
         <div class="question-title" id="questionText">Loading quest question...</div>
       </div>
 
@@ -468,6 +469,8 @@
     let currentIdx = 0;
     let questionStartTime = 0;
     let isAnswering = false;
+    let canAnswer = false;
+    let questionTimerInterval = null;
 
     // Web Audio Sound Generator
     const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -571,7 +574,10 @@
       const q = questionsList[idx];
       currentIdx = idx;
       isAnswering = false;
+      canAnswer = false;
       questionStartTime = Date.now();
+
+      if (questionTimerInterval) clearInterval(questionTimerInterval);
 
       document.getElementById('qCurrentNum').textContent = idx + 1;
       document.getElementById('questionText').textContent = q.question;
@@ -579,15 +585,44 @@
       for (let i = 0; i < 4; i++) {
         const btn = document.querySelectorAll('.btn-option')[i];
         btn.className = `btn-option opt-${i}`;
+        btn.style.opacity = '0.55';
+        btn.style.pointerEvents = 'none';
         document.getElementById(`optText${i}`).textContent = q.options[i];
       }
+
+      let secondsLeft = 7;
+      const timerBadge = document.getElementById('questionTimerBadge');
+      timerBadge.textContent = `⏳ Read carefully: ${secondsLeft}s`;
+      timerBadge.style.background = 'rgba(245, 158, 11, 0.2)';
+      timerBadge.style.color = '#FBBF24';
+      timerBadge.style.borderColor = 'rgba(245, 158, 11, 0.4)';
+
+      questionTimerInterval = setInterval(() => {
+        secondsLeft--;
+        if (secondsLeft > 0) {
+          timerBadge.textContent = `⏳ Read carefully: ${secondsLeft}s`;
+        } else {
+          clearInterval(questionTimerInterval);
+          questionTimerInterval = null;
+          canAnswer = true;
+          timerBadge.textContent = '✅ Ready! Pick your answer';
+          timerBadge.style.background = 'rgba(16, 185, 129, 0.2)';
+          timerBadge.style.color = '#34D399';
+          timerBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
+          for (let i = 0; i < 4; i++) {
+            const btn = document.querySelectorAll('.btn-option')[i];
+            btn.style.opacity = '1';
+            btn.style.pointerEvents = 'auto';
+          }
+        }
+      }, 1000);
 
       const feedback = document.getElementById('feedbackBanner');
       feedback.className = 'feedback-banner';
     }
 
     function answer(optionIndex) {
-      if (isAnswering) return;
+      if (!canAnswer || isAnswering) return;
       isAnswering = true;
 
       const timeSpent = Math.max(0, (Date.now() - questionStartTime) / 1000);
