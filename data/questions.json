@@ -1,4 +1,310 @@
 {
+  "yusuf_dream": {
+    "title": "Prophet Yusuf: The Dream, The Well & The Palace!",
+    "surah": "Surah Yusuf (12)",
+    "questions": [
+      {
+        "id": 1,
+        "question": "What does Allah call Surah Yusuf in verse 12:3?",
+        "options": [
+          "The Shortest Story",
+          "The Best of Stories",
+          "The Hidden Story",
+          "The Final Story"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 2,
+        "question": "How many stars did Prophet Yusuf see bowing to him in his dream?",
+        "options": [
+          "7 stars",
+          "9 stars",
+          "11 stars",
+          "12 stars"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 3,
+        "question": "Besides the stars, what else bowed to Yusuf in his dream?",
+        "options": [
+          "The sun and the moon",
+          "Mountains and rivers",
+          "Trees and clouds",
+          "Birds and winds"
+        ],
+        "answer": 0,
+        "time": 15
+      },
+      {
+        "id": 4,
+        "question": "Who was Prophet Yusuf's father?",
+        "options": [
+          "Prophet Ibrahim",
+          "Prophet Ishaq",
+          "Prophet Ya'qub",
+          "Prophet Dawud"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 5,
+        "question": "Why did Prophet Ya'qub warn Yusuf not to tell his brothers the dream?",
+        "options": [
+          "They would forget it",
+          "They might plot against him out of jealousy",
+          "Dreams are always secret",
+          "They were too young"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 6,
+        "question": "Which younger brother was Yusuf's full brother (same mother and father)?",
+        "options": [
+          "Yahuda",
+          "Binyamin",
+          "Lawi",
+          "Sham'un"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 7,
+        "question": "Where did Yusuf's brothers throw him?",
+        "options": [
+          "Into a dark cave",
+          "Into a deep well",
+          "Into a rushing river",
+          "Into a prison cell"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 8,
+        "question": "What excuse did the brothers give their father for Yusuf's disappearance?",
+        "options": [
+          "He got lost in a storm",
+          "A wolf ate him",
+          "He fell off a horse",
+          "Bandits kidnapped him"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 9,
+        "question": "How did Prophet Ya'qub know they were lying about the wolf?",
+        "options": [
+          "Yusuf's shirt was not torn",
+          "A traveler told him",
+          "He saw the brothers' footprints",
+          "The wolf came to the tent"
+        ],
+        "answer": 0,
+        "time": 15
+      },
+      {
+        "id": 10,
+        "question": "Who pulled Prophet Yusuf out of the well?",
+        "options": [
+          "His brother Binyamin",
+          "A passing caravan of travelers",
+          "Egyptian soldiers",
+          "A desert shepherd"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 11,
+        "question": "In which country was Prophet Yusuf sold?",
+        "options": [
+          "Sham",
+          "Egypt",
+          "Yemen",
+          "Babylon"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 12,
+        "question": "Who bought Prophet Yusuf in Egypt?",
+        "options": [
+          "The King himself",
+          "Al-'Aziz (the Chief Minister)",
+          "A merchant",
+          "A prison guard"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 13,
+        "question": "When falsely accused, what proved Prophet Yusuf's innocence?",
+        "options": [
+          "A guard saw everything",
+          "His shirt was torn from the back",
+          "He had a written letter",
+          "The door was locked"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 14,
+        "question": "Why did Prophet Yusuf prefer prison over sin?",
+        "options": [
+          "He wanted to rest",
+          "To protect his faith and obey Allah",
+          "He had friends in prison",
+          "The prison was comfortable"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 15,
+        "question": "What did the two prisoners ask Prophet Yusuf to do?",
+        "options": [
+          "Help them escape",
+          "Interpret their dreams",
+          "Write a letter to the King",
+          "Teach them archery"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 16,
+        "question": "What did the King of Egypt see in his dream?",
+        "options": [
+          "7 fat cows eaten by 7 skinny cows, and 7 green ears of grain",
+          "11 stars falling into the Nile",
+          "A golden crown floating on water",
+          "A giant lion guarding the palace"
+        ],
+        "answer": 0,
+        "time": 15
+      },
+      {
+        "id": 17,
+        "question": "What did the King's dream mean according to Prophet Yusuf?",
+        "options": [
+          "7 years of war followed by peace",
+          "7 years of plenty followed by 7 years of severe famine",
+          "7 years of rain followed by snow",
+          "7 years of travel"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 18,
+        "question": "What position did the King give Prophet Yusuf?",
+        "options": [
+          "Commander of the Army",
+          "Keeper of the Storehouses / Treasurer of Egypt",
+          "Chief Architect",
+          "Governor of the Sea"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 19,
+        "question": "Why did Yusuf's brothers eventually travel to Egypt?",
+        "options": [
+          "To visit the pyramids",
+          "To buy grain during the famine",
+          "To search for Yusuf",
+          "To trade horses"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 20,
+        "question": "Did Yusuf's brothers recognize him at first?",
+        "options": [
+          "Yes, immediately",
+          "No, they did not recognize him",
+          "Only the oldest recognized him",
+          "They recognized his voice"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 21,
+        "question": "What did Prophet Yusuf place in Binyamin's saddlebag?",
+        "options": [
+          "A golden ring",
+          "The King's measuring cup",
+          "A silver key",
+          "A royal letter"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 22,
+        "question": "What happened to Prophet Ya'qub's eyes from years of weeping for Yusuf?",
+        "options": [
+          "They turned white (he lost his sight)",
+          "They became stronger",
+          "Nothing happened",
+          "They turned green"
+        ],
+        "answer": 0,
+        "time": 15
+      },
+      {
+        "id": 23,
+        "question": "How was Prophet Ya'qub's eyesight miraculously restored?",
+        "options": [
+          "With medicine from Egypt",
+          "When Yusuf's shirt was cast over his face",
+          "By washing in a spring",
+          "After a dream"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 24,
+        "question": "How did Prophet Yusuf treat his brothers when he revealed his identity?",
+        "options": [
+          "He put them in prison",
+          "He forgave them completely: 'No blame on you today!'",
+          "He sent them away empty-handed",
+          "He fined them"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 25,
+        "question": "What happened when Yusuf's parents and 11 brothers arrived at his palace?",
+        "options": [
+          "They bowed to him, fulfilling his childhood dream",
+          "They refused to enter",
+          "They asked him to return to the desert",
+          "They stayed outside the city"
+        ],
+        "answer": 0,
+        "time": 15
+      }
+    ]
+  },
   "salih_camel": {
     "title": "The Miracle of the Rock: Prophet Salih & The She-Camel",
     "surah": "Surah Hud (11:61–68)",

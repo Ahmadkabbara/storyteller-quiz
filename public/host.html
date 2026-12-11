@@ -788,13 +788,13 @@
         const opt = document.createElement('option');
         opt.value = s.key;
         opt.textContent = `${s.title} (${s.questionCount} Qs)`;
-        if (s.key === 'salih_camel') {
+        if (s.key === 'yusuf_dream') {
           opt.selected = true;
         }
         dropdown.appendChild(opt);
       });
-      if (stories.some(s => s.key === 'salih_camel')) {
-        dropdown.value = 'salih_camel';
+      if (stories.some(s => s.key === 'yusuf_dream')) {
+        dropdown.value = 'yusuf_dream';
       }
       createGame(dropdown.value);
     }

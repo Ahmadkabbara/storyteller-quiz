@@ -58,7 +58,7 @@ async function sendNotificationEmail(reg) {
     const payload = {
       _subject: `🎉 New Event RSVP: ${reg.parentName} (${reg.kidsCount} Children)`,
       _template: 'table',
-      'Event': reg.eventTitle || 'Prophet Salih & The She-Camel (Surah Hud)',
+      'Event': reg.eventTitle || 'Prophet Yusuf: The Dream, The Well & The Palace! (Surah Yusuf)',
       'Parent Name': reg.parentName,
       'Email': reg.email,
       'Phone': reg.phone || 'Not provided',
@@ -109,7 +109,7 @@ app.post('/api/register', (req, res) => {
       kidsCount: parseInt(kidsCount, 10) || 1,
       kidsNames: (kidsNames || '').trim(),
       notes: (notes || '').trim(),
-      eventTitle: eventTitle || 'The Miracle of the Rock: Prophet Salih & The She-Camel',
+      eventTitle: eventTitle || 'Prophet Yusuf: The Dream, The Well & The Palace!',
       date: 'Saturday, December 5, 2026',
       time: '6:00 PM',
       registeredAt: new Date().toISOString()
