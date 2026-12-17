@@ -1,4 +1,310 @@
 {
+  "kahf_sleepers": {
+    "title": "The Sleepers of the Cave: The 309-Year Miracle",
+    "surah": "Surah Al-Kahf (18:9–26)",
+    "questions": [
+      {
+        "id": 1,
+        "question": "Which Surah tells the story of the Cave?",
+        "options": [
+          "Surah Al-Anfal",
+          "Surah Al-Kahf",
+          "Surah Al-Mulk",
+          "Surah Al-Fajr"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 2,
+        "question": "Who were the heroes of this famous story?",
+        "options": [
+          "Palace soldiers",
+          "Ancient sailors",
+          "Faithful youths",
+          "Desert traders"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 3,
+        "question": "What did Allah increase inside these youths?",
+        "options": [
+          "Gold and coins",
+          "True guidance",
+          "Fast horses",
+          "Stone palaces"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 4,
+        "question": "What did Allah strengthen inside their hearts?",
+        "options": [
+          "Fear of kings",
+          "Love of silver",
+          "Firm courage",
+          "Desire to sleep"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 5,
+        "question": "Whom did the youths refuse to worship?",
+        "options": [
+          "The desert sun",
+          "False idols",
+          "The high moon",
+          "Wild rivers"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 6,
+        "question": "Where did the youths flee to protect faith?",
+        "options": [
+          "Across a wide sea",
+          "Inside a tall fort",
+          "Into a deep cave",
+          "Down a dark well"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 7,
+        "question": "What did the youths ask Allah for inside?",
+        "options": [
+          "Sharp iron swords",
+          "Mercy and guidance",
+          "Bags of pure gold",
+          "Rain from clouds"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 8,
+        "question": "Which loyal animal followed them to the cave?",
+        "options": [
+          "A swift camel",
+          "A brown horse",
+          "A faithful dog",
+          "A white eagle"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 9,
+        "question": "Where did their loyal dog rest and guard?",
+        "options": [
+          "On the high roof",
+          "At the doorway",
+          "Under a palm tree",
+          "Inside a basket"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 10,
+        "question": "What did Allah do to their ears inside?",
+        "options": [
+          "Filled with music",
+          "Sealed from sound",
+          "Opened to winds",
+          "Closed for an hour"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 11,
+        "question": "What moved gently past their cave opening?",
+        "options": [
+          "Deep ocean tides",
+          "Dark storm dust",
+          "Rising sunlight",
+          "Flashing lightning"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 12,
+        "question": "How were their bodies protected while asleep?",
+        "options": [
+          "Covered in blankets",
+          "Guarded by lions",
+          "Turned side to side",
+          "Hidden in deep sand"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 13,
+        "question": "How did someone feel seeing them inside?",
+        "options": [
+          "Very joyful",
+          "Full of terror",
+          "Very sleepy",
+          "Ready to laugh"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 14,
+        "question": "For how many years did they sleep inside?",
+        "options": [
+          "One hundred years",
+          "Two hundred years",
+          "Three hundred nine",
+          "Four hundred five"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 15,
+        "question": "How long did they think they had slept?",
+        "options": [
+          "Fifty long years",
+          "A day or a part",
+          "Seven full weeks",
+          "Twelve cold months"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 16,
+        "question": "What kind of money did they carry along?",
+        "options": [
+          "Copper tokens",
+          "Golden rings",
+          "Silver coins",
+          "Paper notes"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 17,
+        "question": "Why did they send one friend to the town?",
+        "options": [
+          "To find horses",
+          "To buy pure food",
+          "To meet the king",
+          "To count trees"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 18,
+        "question": "How did they tell him to walk in the city?",
+        "options": [
+          "Loud and proud",
+          "Gentle and quiet",
+          "Fast like wind",
+          "Bold and angry"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 19,
+        "question": "What shocked the people when he paid?",
+        "options": [
+          "Empty leather bag",
+          "Ancient silver coin",
+          "Golden crown jewel",
+          "Torn cloth cloak"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 20,
+        "question": "What had happened to the evil ruler's era?",
+        "options": [
+          "Still in power",
+          "Moved to Egypt",
+          "Long passed away",
+          "Built bigger forts"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 21,
+        "question": "Why did Allah reveal the sleepers to people?",
+        "options": [
+          "To share silver",
+          "To start a war",
+          "To prove promise",
+          "To name the town"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 22,
+        "question": "Who knows the exact count of the sleepers?",
+        "options": [
+          "The town baker",
+          "The royal guards",
+          "Allah alone",
+          "Desert travelers"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 23,
+        "question": "What did the people later build over them?",
+        "options": [
+          "A tall lighthouse",
+          "A place of prayer",
+          "A market square",
+          "A royal palace"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 24,
+        "question": "What does the loyal dog teach young Muslims?",
+        "options": [
+          "Keep pets indoors",
+          "Choose good friends",
+          "Sleep in mountains",
+          "Avoid dark caves"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 25,
+        "question": "What is the biggest lesson of Surah Al-Kahf?",
+        "options": [
+          "Coins buy bread",
+          "Caves stay cool",
+          "Allah guards faith",
+          "Dogs run swiftly"
+        ],
+        "answer": 2,
+        "time": 15
+      }
+    ]
+  },
   "yusuf_dream": {
     "title": "Prophet Yusuf: The Dream, The Well & The Palace!",
     "surah": "Surah Yusuf (12)",
