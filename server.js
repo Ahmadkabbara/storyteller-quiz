@@ -110,8 +110,8 @@ app.post('/api/register', (req, res) => {
       kidsNames: (kidsNames || '').trim(),
       notes: (notes || '').trim(),
       eventTitle: eventTitle || 'The Sleepers of the Cave: The 309-Year Miracle',
-      date: 'Saturday, December 19, 2026',
-      time: '6:00 PM',
+      date: 'Friday, December 18, 2026',
+      time: '6:30 PM',
       registeredAt: new Date().toISOString()
     };
 
