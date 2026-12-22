@@ -1,4 +1,310 @@
 {
+  "issa_miracle": {
+    "title": "The Miracle of Prophet Isa: Cradle, Miracles & Truth",
+    "surah": "Surah Maryam (19:16–36) & Ali 'Imran (3:45–55)",
+    "questions": [
+      {
+        "id": 1,
+        "question": "Which Surah is named after Isa's noble mother?",
+        "options": [
+          "Surah Yusuf",
+          "Surah Maryam",
+          "Surah Luqman",
+          "Surah Yunus"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 2,
+        "question": "Which Prophet raised Maryam in the sanctuary?",
+        "options": [
+          "Prophet Harun",
+          "Prophet Dawud",
+          "Prophet Zakariyya",
+          "Prophet Sulayman"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 3,
+        "question": "What miracle did Zakariyya find in Maryam's room?",
+        "options": [
+          "Pots of pure gold",
+          "Fruit out of season",
+          "Bags of silver coins",
+          "Scrolls of ancient law"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 4,
+        "question": "Which angel brought Maryam news of a pure son?",
+        "options": [
+          "Angel Mikail",
+          "Angel Israfil",
+          "Angel Jibril",
+          "Angel Malik"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 5,
+        "question": "In what form did the angel appear to Maryam?",
+        "options": [
+          "A bright comet",
+          "A flying eagle",
+          "A noble human",
+          "A golden cloud"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 6,
+        "question": "How did Allah create Isa without a father?",
+        "options": [
+          "With angel wings",
+          "With desert winds",
+          "Command Be and is",
+          "With ocean waves"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 7,
+        "question": "Which tree sheltered Maryam during childbirth?",
+        "options": [
+          "Tall olive tree",
+          "Thick cedar tree",
+          "Date palm tree",
+          "Green fig tree"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 8,
+        "question": "What did Allah cause to flow beneath Maryam?",
+        "options": [
+          "Warm molten gold",
+          "A fresh water stream",
+          "Sweet flower honey",
+          "Cool desert wind"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 9,
+        "question": "What did Allah tell Maryam to do to the trunk?",
+        "options": [
+          "Carve her name",
+          "Shake the trunk",
+          "Paint it white",
+          "Climb to the top"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 10,
+        "question": "What special vow did Allah command Maryam to keep?",
+        "options": [
+          "Walk for days",
+          "Fast from dates",
+          "Fast from speech",
+          "Stay in the cave"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 11,
+        "question": "What did Maryam do when people questioned her?",
+        "options": [
+          "Shouted back loudly",
+          "Ran out of the city",
+          "Pointed to the baby",
+          "Wrote on a scroll"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 12,
+        "question": "How did baby Isa defend his mother Maryam?",
+        "options": [
+          "Smiled at the sky",
+          "Spoke in the cradle",
+          "Clapped his hands",
+          "Pointed to a palm"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 13,
+        "question": "What were baby Isa's very first words?",
+        "options": [
+          "I am a great king",
+          "I am son of stars",
+          "I am Allah's servant",
+          "I am lord of earth"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 14,
+        "question": "Which holy scripture was given to Prophet Isa?",
+        "options": [
+          "The Zabur",
+          "The Torah",
+          "The Injil",
+          "The Suhuf"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 15,
+        "question": "Who did baby Isa say he was commanded to honor?",
+        "options": [
+          "Roman rulers",
+          "His dear mother",
+          "Town merchants",
+          "Palace soldiers"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 16,
+        "question": "What did Isa shape from wet clay and blow into?",
+        "options": [
+          "A clay horse",
+          "A flying bird",
+          "A stone lion",
+          "A small fish"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 17,
+        "question": "Which sick people did Isa heal by Allah's leave?",
+        "options": [
+          "Tired soldiers",
+          "Sad travelers",
+          "Blind and leper",
+          "Cold sailors"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 18,
+        "question": "What extreme miracle showed Allah's power through Isa?",
+        "options": [
+          "Split the red sea",
+          "Built an iron dam",
+          "Raised the dead",
+          "Stopped the sun"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 19,
+        "question": "Whose permission made every miracle of Isa happen?",
+        "options": [
+          "By Roman decree",
+          "By magic spells",
+          "By Allah's leave",
+          "By angel swords"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 20,
+        "question": "What were Prophet Isa's loyal followers called?",
+        "options": [
+          "Al-Ansar",
+          "Al-Hawariyyun",
+          "Al-Muhajirun",
+          "Al-Mujahidun"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 21,
+        "question": "What miraculous gift did Isa's disciples ask for?",
+        "options": [
+          "Gold from mountains",
+          "Rain from clear sky",
+          "Feast from heavens",
+          "Horses from desert"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 22,
+        "question": "Did enemies succeed in crucifying Prophet Isa?",
+        "options": [
+          "Yes, they killed him",
+          "No, made to appear so",
+          "Yes, inside a tower",
+          "He fled to Egypt"
+        ],
+        "answer": 1,
+        "time": 15
+      },
+      {
+        "id": 23,
+        "question": "How did Allah rescue Prophet Isa from his enemies?",
+        "options": [
+          "Sent flood waters",
+          "Built a cave wall",
+          "Raised him to Himself",
+          "Sent mighty winds"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 24,
+        "question": "How is Isa described in the Qur'an's truth?",
+        "options": [
+          "A king of Rome",
+          "An angel of light",
+          "Servant & Messenger",
+          "A desert poet"
+        ],
+        "answer": 2,
+        "time": 15
+      },
+      {
+        "id": 25,
+        "question": "Will Prophet Isa return before the Final Day?",
+        "options": [
+          "No, never again",
+          "Yes, to bring justice",
+          "Only as a dream",
+          "Only in the sea"
+        ],
+        "answer": 1,
+        "time": 15
+      }
+    ]
+  },
   "kahf_sleepers": {
     "title": "The Sleepers of the Cave: The 309-Year Miracle",
     "surah": "Surah Al-Kahf (18:9–26)",

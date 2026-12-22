@@ -58,7 +58,7 @@ async function sendNotificationEmail(reg) {
     const payload = {
       _subject: `🎉 New Event RSVP: ${reg.parentName} (${reg.kidsCount} Children)`,
       _template: 'table',
-      'Event': reg.eventTitle || 'The Sleepers of the Cave (Surah Al-Kahf)',
+      'Event': reg.eventTitle || 'The Miracle of Prophet Isa (Surah Maryam)',
       'Parent Name': reg.parentName,
       'Email': reg.email,
       'Phone': reg.phone || 'Not provided',
@@ -109,8 +109,8 @@ app.post('/api/register', (req, res) => {
       kidsCount: parseInt(kidsCount, 10) || 1,
       kidsNames: (kidsNames || '').trim(),
       notes: (notes || '').trim(),
-      eventTitle: eventTitle || 'The Sleepers of the Cave: The 309-Year Miracle',
-      date: 'Friday, December 18, 2026',
+      eventTitle: eventTitle || 'The Miracle of Prophet Isa: Cradle, Miracles & Truth',
+      date: 'Friday, December 25, 2026',
       time: '6:30 PM',
       registeredAt: new Date().toISOString()
     };
@@ -198,7 +198,7 @@ io.on('connection', (socket) => {
   // ================= HOST EVENTS =================
   socket.on('host:create_game', ({ storyKey }, callback) => {
     questionBank = loadQuestionBank();
-    const story = questionBank[storyKey] || questionBank['kahf_sleepers'] || Object.values(questionBank)[0];
+    const story = questionBank[storyKey] || questionBank['issa_miracle'] || Object.values(questionBank)[0];
 
     if (!story || !story.questions || story.questions.length === 0) {
       return callback({ success: false, error: 'No questions found for this story.' });
