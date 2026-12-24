@@ -6,7 +6,7 @@
   <title>Adventure Race Map | The Storyteller Quiz Night</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="/socket.io/socket.io.js"></script>
   <script src="/avatars.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -572,8 +572,9 @@
       50% { transform: translateY(-10px); }
     }
   </style>
+  <link rel="stylesheet" href="/theme.css">
 </head>
-<body>
+<body class="big">
 
   <!-- Top Header Bar -->
   <header>
@@ -615,7 +616,7 @@
 
         <div class="story-select-card">
           <div>
-            <div style="font-size: 13px; color: #94A3B8; font-weight: 700; text-transform: uppercase; margin-bottom: 6px;">Choose Story Race:</div>
+            <div style="font-size: 17px; color: #dcc4ca; font-weight: 500; margin-bottom: 8px;">Choose Story Race:</div>
             <select id="storyDropdown" class="story-dropdown"></select>
           </div>
           <button id="btnStartRace" class="btn-start">
@@ -627,7 +628,7 @@
       <div class="lobby-players-section">
         <div class="players-header">
           <div class="players-count-pill">Joined Adventurers: <span id="joinedCount">0</span></div>
-          <div style="color: #94A3B8; font-size: 14px; font-weight: 600;">Kids enter nicknames & wear their red fez! 🎩</div>
+          <div style="color: #dcc4ca; font-size: 16px; font-weight: 500;">Kids enter nicknames & wear their red fez! 🎩</div>
         </div>
         <div class="players-grid" id="playersGrid"></div>
       </div>
@@ -640,15 +641,15 @@
         <svg id="trailSvg" width="100%" height="100%" viewBox="0 0 1000 600" preserveAspectRatio="none">
           <defs>
             <linearGradient id="sandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#1E293B" />
-              <stop offset="50%" stop-color="#1E1B4B" />
-              <stop offset="100%" stop-color="#0F172A" />
+              <stop offset="0%" stop-color="#140722" />
+              <stop offset="50%" stop-color="#34103f" />
+              <stop offset="100%" stop-color="#7a1f46" />
             </linearGradient>
             <!-- Path Stroke Gradient -->
             <linearGradient id="pathGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#F59E0B" />
-              <stop offset="50%" stop-color="#10B981" />
-              <stop offset="100%" stop-color="#FBBF24" />
+              <stop offset="0%" stop-color="#ff8a5c" />
+              <stop offset="50%" stop-color="#ffb347" />
+              <stop offset="100%" stop-color="#ffe3a0" />
             </linearGradient>
             <!-- Glowing Filter -->
             <filter id="glow">
@@ -661,35 +662,41 @@
           </defs>
 
           <!-- Desert Terrain Curves -->
-          <path d="M 0 350 Q 250 280 500 320 T 1000 280 L 1000 600 L 0 600 Z" fill="#0F172A" opacity="0.6" />
-          <path d="M 0 450 Q 300 400 600 440 T 1000 400 L 1000 600 L 0 600 Z" fill="#090D16" opacity="0.8" />
+          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140722"/><stop offset=".34" stop-color="#34103f"/><stop offset=".62" stop-color="#7a1f46"/><stop offset=".86" stop-color="#d1583f"/></linearGradient>
+          <rect width="1000" height="600" fill="url(#skyGrad)" />
+          <g id="skyStars" fill="#fff3d6"></g>
+          <path d="M 0 330 Q 180 250 390 312 T 760 268 T 1000 300 L 1000 600 L 0 600 Z" fill="#651a35" />
+          <path d="M 0 420 Q 260 340 520 398 T 1000 356 L 1000 600 L 0 600 Z" fill="#4a0f2c" />
+          <path d="M 0 520 Q 300 452 600 508 T 1000 470 L 1000 600 L 0 600 Z" fill="#34103f" />
 
           <!-- The Winding Trail (Broad Sandy Road) -->
           <path id="racePathBacking" d="M 80 510 C 180 550, 220 380, 310 410 C 400 440, 380 270, 500 260 C 620 250, 600 410, 710 390 C 820 370, 770 180, 850 170 C 890 165, 910 130, 930 115"
-                fill="none" stroke="#334155" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+                fill="none" stroke="#1b0a28" stroke-opacity=".72" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
           <path id="racePath" d="M 80 510 C 180 550, 220 380, 310 410 C 400 440, 380 270, 500 260 C 620 250, 600 410, 710 390 C 820 370, 770 180, 850 170 C 890 165, 910 130, 930 115"
                 fill="none" stroke="url(#pathGrad)" stroke-width="12" stroke-dasharray="16 8" stroke-linecap="round" filter="url(#glow)" />
         </svg>
 
         <!-- Checkpoints Placed Along the Way -->
         <div class="checkpoint" style="left: 8%; top: 85%;">
-          <div class="checkpoint-icon">⛺</div>
+          <div class="checkpoint-icon"><svg viewBox="0 0 104 84"><path d="M52 6 96 76H8z" fill="#c2394f"/><path d="M52 6 66 76H38z" fill="#f3c969"/><path d="M52 34 61 76H43z" fill="#2a1038"/><path d="M52 6V0l14 4-14 4z" fill="#ffe3a0"/></svg></div>
           <div class="checkpoint-label">Start Camp</div>
         </div>
         <div class="checkpoint" style="left: 31%; top: 68%;">
-          <div class="checkpoint-icon">🌴</div>
+          <div class="checkpoint-icon"><svg viewBox="0 0 104 84"><ellipse cx="52" cy="76" rx="44" ry="7" fill="#2f7fb8"/><path d="M50 74q-4-26 4-44" fill="none" stroke="#a8602a" stroke-width="7" stroke-linecap="round"/><g fill="#2b8a63"><path d="M54 30Q30 8 12 28q24-6 42 2z"/><path d="M54 30Q78 6 96 30q-24-8-42 0z"/><path d="M54 30Q30 26 22 52q14-18 32-22z"/><path d="M54 30q24-4 32 22-14-18-32-22z"/><path d="M54 30Q46 6 60 0q4 14-6 30z"/></g></svg></div>
           <div class="checkpoint-label">Oasis Springs</div>
         </div>
         <div class="checkpoint" style="left: 71%; top: 65%;">
-          <div class="checkpoint-icon">🏛️</div>
-          <div class="checkpoint-label">Ancient Ruins</div>
+          <div class="checkpoint-icon"><svg viewBox="0 0 104 84"><path d="M6 78V44h16v34zM82 78V44h16v34z" fill="#8a2447"/><path d="M22 78V34h60v44z" fill="#a33a55"/><path d="M34 34a18 18 0 0 1 36 0z" fill="#f3c969"/><path d="M52 16V8" stroke="#f3c969" stroke-width="3"/><path d="M42 78V60a10 10 0 0 1 20 0v18z" fill="#ffd76e"/><path d="M28 48h6v9h-6zM70 48h6v9h-6zM11 52h6v9h-6zM87 52h6v9h-6z" fill="#ffd76e"/></svg></div>
+          <div class="checkpoint-label">Old City</div>
         </div>
         <div class="checkpoint trophy-checkpoint" style="left: 93%; top: 19%;">
-          <div class="checkpoint-icon">🏆</div>
-          <div class="checkpoint-label">GOLDEN TROPHY</div>
+          <div class="checkpoint-icon"><svg viewBox="0 0 92 96"><path d="M24 8h44v26a22 22 0 0 1-44 0z" fill="#f3c969"/><path d="M24 14H8c0 18 6 26 18 28M68 14h16c0 18-6 26-18 28" fill="none" stroke="#f3c969" stroke-width="6"/><path d="M40 54h12v16H40z" fill="#c9822b"/><path d="M28 70h36l5 16H23z" fill="#8a2447"/><path d="M46 17l4 8 9 1-6.500 6 1.500 9-8-4-8 4 1.500-9-6.500-6 9-1z" fill="#fff1d6"/></svg></div>
+          <div class="checkpoint-label">Golden Trophy</div>
         </div>
 
         <!-- Container for all running player tokens -->
+        <!-- the road's lanterns: each one lights when the first child passes it -->
+        <div id="lanternLayer" style="position: absolute; inset: 0;"></div>
         <div id="runnersLayer" style="position: absolute; inset: 0;"></div>
       </div>
 
@@ -717,7 +724,7 @@
 
     <!-- ================= VIEW 3: PODIUM ================= -->
     <section id="screen-podium">
-      <div style="font-size: 50px; font-weight: 900; background: linear-gradient(to right, #F59E0B, #FDE68A); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+      <div class="podium-title">
         🎉 Champions of the Quest! 🎉
       </div>
       <div class="podium-container" id="podiumContainer"></div>
@@ -760,6 +767,27 @@
       if (pathElement) {
         pathTotalLength = pathElement.getTotalLength();
       }
+      const layer = document.getElementById('lanternLayer');
+      layer.innerHTML = '';
+      for (let i = 1; i <= 12; i++) {
+        const at = i * 7.5, pt = getPointOnTrail(at), el = document.createElement('div');
+        el.className = 'lan';
+        el.dataset.at = at;
+        el.style.left = `${pt.x}%`;
+        el.style.top = `${pt.y - 3.2}%`;
+        el.innerHTML = '<svg viewBox="0 0 30 46" width="30" height="46" overflow="visible"><circle class="g" cx="15" cy="26" r="26" fill="#ffb347" opacity=".3"/><path d="M15 0v7M9 12l6-6 6 6z" stroke="#f3c969" stroke-width="2" fill="#f3c969"/><path class="f" d="M7 13h16l3 9-4 17H8L4 22z"/><path d="M15 13v26M4 22h22" stroke="#f3c969" stroke-width="1.500"/><path d="M8 39h14v4H8z" fill="#f3c969"/></svg>';
+        layer.appendChild(el);
+      }
+      const stars = document.getElementById('skyStars');
+      stars.innerHTML = Array.from({ length: 46 }, (_, i) => `<ellipse cx="${(i * 137.5) % 1000}" cy="${(i * 61.8) % 230}" rx="${i % 4 ? 1.1 : 1.8}" ry="${i % 4 ? 1.3 : 2.1}" opacity="${0.45 + (i % 5) / 9}"/>`).join('');
+    }
+
+    /* children choose their own names, so a name is always shown as plain text */
+    const plain = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+    function lightLanterns() {
+      const first = Math.max(0, ...Array.from(allPlayers.values(), p => p.progress || 0));
+      document.querySelectorAll('#lanternLayer .lan').forEach(el => el.classList.toggle('on', +el.dataset.at <= first));
     }
 
     // Get (x, y) percentage coordinates along the winding path
@@ -841,7 +869,7 @@
 
       token.innerHTML = `
         <div class="runner-avatar-box">${getAvatarSvg(p.avatar)}</div>
-        <div class="runner-name-tag">${p.name}</div>
+        <div class="runner-name-tag">${plain(p.name)}</div>
       `;
       layer.appendChild(token);
     }
@@ -857,7 +885,7 @@
       chip.id = `lobby-${player.id}`;
       chip.innerHTML = `
         <div class="avatar-mini">${getAvatarSvg(player.avatar)}</div>
-        <div class="player-name">${player.name}</div>
+        <div class="player-name">${plain(player.name)}</div>
       `;
       document.getElementById('playersGrid').appendChild(chip);
 
@@ -976,6 +1004,7 @@
         return (a.finishTime || Infinity) - (b.finishTime || Infinity);
       });
 
+      lightLanterns();
       const list = document.getElementById('sidebarList');
       list.innerHTML = '';
 
@@ -990,14 +1019,14 @@
           <div class="leader-rank">#${idx + 1}</div>
           <div class="leader-avatar">${getAvatarSvg(p.avatar)}</div>
           <div class="leader-info">
-            <div class="leader-name">${p.name} ${p.streak > 2 ? '🔥' : ''}</div>
+            <div class="leader-name">${plain(p.name)} ${p.streak > 2 ? '🔥' : ''}</div>
             <div class="leader-progress-bar">
               <div class="leader-progress-fill" style="width: ${p.progress || 0}%;"></div>
             </div>
           </div>
           <div class="leader-score" style="display:flex; flex-direction:column; align-items:flex-end;">
-            <span style="font-size:13px; font-weight:800; color:#38BDF8;">${(p.score || 0).toLocaleString()} pts</span>
-            <span style="font-size:11px; color:#94A3B8;">${p.correctCount || 0} ✓ (${p.progress || 0}%)</span>
+            <span style="font-size:14px; font-weight:600; color:#f3c969;">${(p.score || 0).toLocaleString()} pts</span>
+            <span style="font-size:12.5px; color:#dcc4ca;">${p.correctCount || 0} ✓ (${p.progress || 0}%)</span>
           </div>
         `;
         list.appendChild(item);
@@ -1021,7 +1050,7 @@
         container.innerHTML += `
           <div class="podium-slot podium-2">
             <div class="podium-avatar">${getAvatarSvg(podium[1].avatar)}</div>
-            <div class="podium-name">${podium[1].name}</div>
+            <div class="podium-name">${plain(podium[1].name)}</div>
             <div class="podium-score" style="display:flex; flex-direction:column; gap:2px;">
               <span style="font-weight:900; color:#FDE68A;">${podium[1].score.toLocaleString()} pts</span>
               <span style="font-size:12px; color:#A7F3D0; font-weight:700;">${podium[1].correctCount || 0} Correct ✓</span>
@@ -1034,7 +1063,7 @@
         container.innerHTML += `
           <div class="podium-slot podium-1">
             <div class="podium-avatar">${getAvatarSvg(podium[0].avatar)}</div>
-            <div class="podium-name">${podium[0].name} 👑</div>
+            <div class="podium-name">${plain(podium[0].name)} 👑</div>
             <div class="podium-score" style="display:flex; flex-direction:column; gap:2px;">
               <span style="font-weight:900; color:#FDE68A; font-size:16px;">${podium[0].score.toLocaleString()} pts</span>
               <span style="font-size:13px; color:#A7F3D0; font-weight:700;">${podium[0].correctCount || 0} Correct ✓</span>
@@ -1047,7 +1076,7 @@
         container.innerHTML += `
           <div class="podium-slot podium-3">
             <div class="podium-avatar">${getAvatarSvg(podium[2].avatar)}</div>
-            <div class="podium-name">${podium[2].name}</div>
+            <div class="podium-name">${plain(podium[2].name)}</div>
             <div class="podium-score" style="display:flex; flex-direction:column; gap:2px;">
               <span style="font-weight:900; color:#FDE68A;">${podium[2].score.toLocaleString()} pts</span>
               <span style="font-size:12px; color:#A7F3D0; font-weight:700;">${podium[2].correctCount || 0} Correct ✓</span>

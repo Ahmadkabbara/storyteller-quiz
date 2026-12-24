@@ -335,10 +335,10 @@
     <div class="auth-card">
       <div class="auth-icon">🛡️</div>
       <h2 class="auth-title">Admin Access</h2>
-      <p class="auth-sub">Enter your 4-digit PIN to access event attendees & RSVP registrations.</p>
-      <input type="password" id="pinInput" class="auth-input" maxlength="4" placeholder="••••" autofocus>
+      <p class="auth-sub">Enter your password to see event attendees & RSVP registrations.</p>
+      <input type="password" id="pinInput" class="auth-input" autocomplete="current-password" placeholder="Password" autofocus>
       <button id="authBtn" class="auth-btn">Unlock Dashboard ➔</button>
-      <div id="authErr" class="auth-err">Incorrect PIN. Please try again.</div>
+      <div id="authErr" class="auth-err">Incorrect password. Please try again.</div>
     </div>
   </div>
 
@@ -433,7 +433,9 @@
   <div id="toast"></div>
 
   <script>
-    const ADMIN_PIN = "7788"; // Easy default PIN for Ahmad
+    /* the password is checked by the server, never here */
+    const key = () => sessionStorage.getItem('storyteller_admin_key') || '';
+    const WHY = { 401: 'Incorrect password. Please try again.', 429: 'Too many tries. Please wait 15 minutes.', 503: 'No password is set on the server yet.' };
     let allRegistrations = [];
 
     // Auth Check
@@ -444,8 +446,7 @@
     const lockBtn = document.getElementById('lockBtn');
 
     function checkAuth() {
-      if (sessionStorage.getItem('storyteller_admin_auth') === 'true') {
-        authOverlay.style.display = 'none';
+      if (key()) {
         loadRegistrations();
       } else {
         authOverlay.style.display = 'flex';
@@ -454,29 +455,35 @@
     }
 
     function tryUnlock() {
-      if (pinInput.value.trim() === ADMIN_PIN) {
-        sessionStorage.setItem('storyteller_admin_auth', 'true');
-        authOverlay.style.display = 'none';
-        authErr.style.display = 'none';
-        loadRegistrations();
-      } else {
-        authErr.style.display = 'block';
-        pinInput.value = '';
-        pinInput.focus();
-      }
+      if (!pinInput.value) return;
+      sessionStorage.setItem('storyteller_admin_key', pinInput.value);
+      loadRegistrations();
     }
 
     authBtn.addEventListener('click', tryUnlock);
     pinInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') tryUnlock(); });
     lockBtn.addEventListener('click', () => {
-      sessionStorage.removeItem('storyteller_admin_auth');
+      sessionStorage.removeItem('storyteller_admin_key');
+      allRegistrations = [];
+      renderRegistrations([]);
       checkAuth();
     });
 
     // Fetch Registrations
     async function loadRegistrations() {
       try {
-        const res = await fetch('/api/registrations');
+        const res = await fetch('/api/registrations', { headers: { 'x-admin-key': encodeURIComponent(key()) } });
+        if (!res.ok) {
+          sessionStorage.removeItem('storyteller_admin_key');
+          authErr.textContent = WHY[res.status] || 'Something went wrong. Please try again.';
+          authErr.style.display = 'block';
+          pinInput.value = '';
+          authOverlay.style.display = 'flex';
+          pinInput.focus();
+          return;
+        }
+        authOverlay.style.display = 'none';
+        authErr.style.display = 'none';
         allRegistrations = await res.json();
         renderRegistrations(allRegistrations);
         updateStats(allRegistrations);
@@ -543,7 +550,7 @@
     async function deleteReg(id) {
       if (!confirm('Are you sure you want to delete this registration?')) return;
       try {
-        const res = await fetch(`/api/registrations/${id}`, { method: 'DELETE' });
+        const res = await fetch(`/api/registrations/${id}`, { method: 'DELETE', headers: { 'x-admin-key': encodeURIComponent(key()) } });
         const result = await res.json();
         if (result.success) {
           showToast('Registration deleted.');

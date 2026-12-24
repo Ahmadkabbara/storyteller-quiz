@@ -239,9 +239,12 @@ function getRandomNickname() {
   return `${name}${num}`;
 }
 
+/* every copy gets its own colour names: shared ones disappear when the first copy on the page is hidden */
+let avatarCopies = 0;
 function getAvatarSvg(avatarId) {
-  const found = AVATARS.find(a => a.id === avatarId);
-  return found ? found.svg : AVATARS[0].svg;
+  const found = AVATARS.find(a => a.id === avatarId) || AVATARS[0];
+  const n = ++avatarCopies;
+  return found.svg.replace(/id="([^"]+)"/g, `id="$1-${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${n})`);
 }
 
 if (typeof module !== "undefined" && module.exports) {

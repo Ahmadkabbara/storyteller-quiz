@@ -3,6 +3,7 @@ const http = require('http');
 const { Server } = require('socket.io');
 const path = require('path');
 const fs = require('fs');
+const crypto = require('crypto');
 const QRCode = require('qrcode');
 
 const app = express();
@@ -52,6 +53,29 @@ app.get('/dashboard', (req, res) => {
 });
 
 const REGISTRATIONS_FILE = path.join(__dirname, 'data', 'registrations.json');
+
+/* The families' list opens only with the password set on the server (ADMIN_KEY in Render's Environment page).
+   It is never written in this code, because the code can be read by others. With no password set, the list stays closed. */
+const ADMIN_KEY = process.env.ADMIN_KEY || '';
+const wrongTries = new Map();
+const sameKey = (given) => {
+  const mix = (s) => crypto.createHash('sha256').update(String(s)).digest();
+  return crypto.timingSafeEqual(mix(given), mix(encodeURIComponent(ADMIN_KEY)));
+};
+function adminOnly(req, res, next) {
+  res.set('Cache-Control', 'no-store');
+  if (ADMIN_KEY.length < 8) return res.status(503).json({ error: 'not_set' });
+  const now = Date.now();
+  let t = wrongTries.get('all');
+  if (!t || now > t.until) t = { count: 0, until: now + 15 * 60 * 1000 };
+  if (t.count >= 20) return res.status(429).json({ error: 'wait' });
+  if (!sameKey(req.get('x-admin-key') || '')) {
+    t.count += 1;
+    wrongTries.set('all', t);
+    return res.status(401).json({ error: 'wrong' });
+  }
+  next();
+}
 
 async function sendNotificationEmail(reg) {
   try {
@@ -121,14 +145,14 @@ app.post('/api/register', (req, res) => {
     // Send email notification in background
     sendNotificationEmail(newReg);
 
-    res.json({ success: true, registration: newReg });
+    res.json({ success: true });
   } catch (err) {
     console.error('Registration error:', err);
     res.status(500).json({ error: 'Failed to save registration' });
   }
 });
 
-app.get('/api/registrations', (req, res) => {
+app.get('/api/registrations', adminOnly, (req, res) => {
   try {
     if (fs.existsSync(REGISTRATIONS_FILE)) {
       const list = JSON.parse(fs.readFileSync(REGISTRATIONS_FILE, 'utf-8') || '[]');
@@ -140,7 +164,7 @@ app.get('/api/registrations', (req, res) => {
   }
 });
 
-app.delete('/api/registrations/:id', (req, res) => {
+app.delete('/api/registrations/:id', adminOnly, (req, res) => {
   try {
     const id = req.params.id;
     if (fs.existsSync(REGISTRATIONS_FILE)) {
@@ -176,7 +200,7 @@ app.get('/api/qrcode', async (req, res) => {
     const qrDataUrl = await QRCode.toDataURL(joinUrl, {
       margin: 2,
       width: 320,
-      color: { dark: '#1E1B4B', light: '#FFFFFF' }
+      color: { dark: '#1b0a28', light: '#fff1d6' }
     });
     res.json({ qrDataUrl, joinUrl });
   } catch (err) {

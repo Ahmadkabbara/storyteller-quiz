@@ -1,3 +1,5 @@
 node_modules
 .DS_Store
 *.log
+# families' details never go into the code
+data/registrations.json

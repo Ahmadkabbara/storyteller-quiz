@@ -7,11 +7,11 @@
   
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#1E1B4B">
+  <meta name="theme-color" content="#1b0a28">
   
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="/socket.io/socket.io.js"></script>
   <script src="/avatars.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -197,7 +197,7 @@
       height: 100%;
     }
     .waiting-avatar { width: 120px; height: 120px; animation: float 3s ease-in-out infinite; }
-    .waiting-name { font-size: 26px; font-weight: 900; color: #FDE68A; font-family: 'Fredoka', sans-serif; }
+    .waiting-name { font-size: 26px; font-weight: 900; color:#f3c969; }
     .waiting-banner {
       background: var(--card-bg);
       border: 1.5px solid rgba(245, 158, 11, 0.3);
@@ -348,8 +348,9 @@
     @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
     @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
   </style>
+  <link rel="stylesheet" href="/theme.css">
 </head>
-<body>
+<body class="phone">
 
   <header>
     <div class="header-logo-wrap">
@@ -406,9 +407,9 @@
     <section id="view-race">
       <div class="race-top-bar">
         <div class="race-stats-row">
-          <span style="color: #94A3B8;">Question <span id="qCurrentNum" style="color:white; font-size: 15px;">1</span>/<span id="qTotalNum">30</span></span>
-          <span id="streakBadge" style="color: #F97316;">🌟 Let's go!</span>
-          <span id="scoreBadge" style="color: #38BDF8; font-family: 'Fredoka', sans-serif; font-size: 16px;">0 pts</span>
+          <span style="color:#dcc4ca">Question <span id="qCurrentNum" style="color:white; font-size: 15px;">1</span>/<span id="qTotalNum">30</span></span>
+          <span id="streakBadge" style="color:#ffb347;">🌟 Let's go!</span>
+          <span id="scoreBadge" style="color:#f3c969;font-size:18px;">0 pts</span>
         </div>
         <div class="race-progress-track">
           <div class="race-progress-bar" id="raceProgressBar"></div>
@@ -445,14 +446,14 @@
     <!-- ================= VIEW 4: FINISHED ================= -->
     <section id="view-finished">
       <div id="finishedIcon" style="font-size: 72px;">🏆</div>
-      <div id="finishedTitle" style="font-size: 30px; font-weight: 900; color: #FDE68A; font-family: 'Fredoka', sans-serif;">
+      <div id="finishedTitle" style="font-size: 30px; font-weight: 900; color:#f3c969;">
         QUEST COMPLETED!
       </div>
       <div id="finishedStatsBadge" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <span id="finishedScore" style="background: rgba(56, 189, 248, 0.2); border: 1px solid #38BDF8; color: #38BDF8; font-weight: 800; padding: 6px 16px; border-radius: 14px; font-size: 16px;">0 pts</span>
+        <span id="finishedScore" style="background:#f3c96922;border:1px solid #f3c96977;color:#f3c969; font-weight: 800; padding: 6px 16px; border-radius: 14px; font-size: 16px;">0 pts</span>
         <span id="finishedCorrect" style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10B981; color: #A7F3D0; font-weight: 800; padding: 6px 16px; border-radius: 14px; font-size: 16px;">0 Correct ✓</span>
       </div>
-      <div id="finishedRankBadge" style="display: none; background: linear-gradient(135deg, #F59E0B, #B45309); border: 2px solid #FDE68A; color: white; font-size: 24px; font-weight: 900; font-family: 'Fredoka', sans-serif; padding: 10px 24px; border-radius: 20px; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5);">
+      <div id="finishedRankBadge" style="display: none; background:#f3c969;border:0;color:#3a0a1d; font-size: 24px; font-weight: 900; padding: 10px 24px; border-radius: 20px; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5);">
         🎯 Live Standing: #1
       </div>
       <div class="waiting-banner" id="finishedBannerText">
@@ -711,10 +712,10 @@
       badge.style.display = 'inline-block';
       if (myStand && myStand.rank) {
         if (myStand.rank <= 3) {
-          badge.style.background = 'linear-gradient(135deg, #F59E0B, #B45309)';
+          badge.style.background = '#f3c969';
           badge.textContent = `👑 PODIUM WINNER! ${getOrdinal(myStand.rank)} Place!`;
         } else {
-          badge.style.background = 'linear-gradient(135deg, #0284C7, #0369A1)';
+          badge.style.background = '#dcc4ca';
           badge.textContent = `🏆 Final Standing: ${getOrdinal(myStand.rank)} Place!`;
         }
       }

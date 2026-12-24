@@ -1,0 +1,64 @@
+/* The Caravan's look for the Adventure Race: night sky, plum and gold, lanterns. Loaded after each page's own styles, so it only changes how things look. */
+:root{--plum:#1b0a28;--plum2:#2a1038;--wine:#4a0f2c;--gold:#f3c969;--gold-light:#ffe3a0;--cream:#fff1d6;--soft:#dcc4ca;--card-bg:#2a1038e6;--head:Fraunces,Georgia,serif;--body:Poppins,system-ui,sans-serif;
+--stars:radial-gradient(1.5px 1.5px at 12% 18%,#fff3d6,#0000),radial-gradient(2px 2px at 28% 8%,#fff3d6,#0000),radial-gradient(1.5px 1.5px at 41% 23%,#fff3d6cc,#0000),radial-gradient(1.5px 1.5px at 57% 11%,#fff3d6,#0000),radial-gradient(2px 2px at 71% 20%,#fff3d6cc,#0000),radial-gradient(1.5px 1.5px at 84% 7%,#fff3d6,#0000),radial-gradient(1.5px 1.5px at 93% 26%,#fff3d6,#0000),radial-gradient(1.5px 1.5px at 6% 34%,#fff3d6aa,#0000)}
+*{font-family:var(--body)}
+:is(h1,h2,h3,.brand-title,.waiting-name,.question-title,.pin-code,.pin-display,.map-join-pin,.map-join-pin span,.podium-name,.podium-pillar,.podium-score,#finishedTitle,#scoreBadge,.players-count-pill,.players-count-pill span,.race-clock-pill,.leader-rank){font-family:var(--head)!important;font-variant-numeric:lining-nums}
+body{color:var(--cream)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+input::placeholder{color:#dcc4ca99}
+
+/* ---------- the phone ---------- */
+.phone{background:var(--stars),radial-gradient(90% 45% at 70% 100%,#d1583f,#7a1f4600 80%),linear-gradient(#140722,#34103f 48%,#7a1f46);background-attachment:fixed}
+.phone header{background:#140722cc;border-bottom:1px solid #f3c96944}
+.phone .header-tag,.phone .btn-random-name{background:#f3c96922;color:var(--gold);border:1px solid #f3c96955;border-radius:99px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+.phone .btn-random-name{min-height:36px;padding:4px 14px}
+.brand-hero-card,.waiting-banner,.question-card,.race-top-bar{background:var(--card-bg);border:1px solid #f3c96944;border-radius:24px}
+.brand-hero-sub,.waiting-banner{color:var(--soft);font-weight:500}.waiting-banner strong{color:var(--gold)}
+.form-label{text-transform:none;letter-spacing:0;font-size:15px;font-weight:600;color:var(--cream)}.form-label .step-num{background:var(--gold);color:#3a0a1d;width:22px;height:22px;font-size:12px}
+input.input-field{background:#140722aa;border:1.5px solid #ffffff40;border-radius:16px;color:var(--cream);font-weight:600}input.input-field:focus{border-color:var(--gold);background:#140722}
+.avatar-card{background:#ffffff14;border-color:#ffffff1f;border-radius:18px;flex-basis:82px}.avatar-card .avatar-title{color:var(--soft);font-size:11px;font-weight:500}.avatar-card.selected{border-color:var(--gold);background:#f3c96926;box-shadow:0 0 18px #f3c96966}
+.btn-join,.btn-start{background:var(--gold);color:#3a0a1d;border-radius:99px;font-weight:600;box-shadow:0 8px 26px #f3c96944}
+.waiting-name{color:var(--gold);font-weight:600}
+.waiting-avatar{filter:drop-shadow(0 0 26px #f3c96988)}
+.race-progress-track{background:#140722;border:0;height:12px}.race-progress-bar{background:linear-gradient(90deg,#d1583f,#ffb347,#ffe3a0);box-shadow:0 0 14px #ffb34799}
+.question-title{font-weight:600;font-size:21px;color:var(--cream)}
+.question-card{flex-direction:column}
+.btn-option{background:#2a1038;border:1.5px solid #ffffff2b;border-radius:20px;color:var(--cream);font-weight:500;min-height:62px}
+.btn-option .opt-icon{border-radius:50%;width:38px;height:38px;color:#fff}
+.btn-option.opt-0 .opt-icon{background:#c2394f}.btn-option.opt-1 .opt-icon{background:#2f7fb8}.btn-option.opt-2 .opt-icon{background:#b8701c}.btn-option.opt-3 .opt-icon{background:#2b8a63}
+.btn-option.flash-correct{background:#2b8a6366!important;border-color:#6fe0ac!important}.btn-option.flash-wrong{background:#c2394f55!important;border-color:#ff9d8a!important}
+.feedback-banner{font-weight:600}.feedback-banner.correct{color:#8df0bf}.feedback-banner.wrong{color:#ffb9a6}
+
+/* ---------- the big screen ---------- */
+.big{background:var(--plum)}
+.big header{background:#140722f2;border-bottom:1px solid #f3c96955}
+.big .brand-title{background:none;-webkit-text-fill-color:var(--gold);color:var(--gold);font-weight:600;font-size:25px}.big .brand-sub{color:var(--soft);text-transform:none;letter-spacing:0;font-size:14px;font-weight:500}
+.header-pin-pill,.story-tag,.players-count-pill{background:#f3c96920;border:1px solid #f3c96977;color:var(--gold);box-shadow:none;font-weight:600}.header-pin-pill .pin-code{color:var(--cream)}
+.race-clock-pill{background:#ffffff14;border:1px solid #ffffff3d;color:var(--cream);font-weight:600}
+.btn-finish-early{background:#8a2447;border:1px solid #ffffff3d;box-shadow:none;font-weight:600}.btn-finish-early:hover{box-shadow:0 6px 18px #8a244788}
+#screen-lobby,#screen-podium{background:var(--stars),radial-gradient(80% 50% at 60% 108%,#d1583f,#7a1f4600 80%),linear-gradient(#140722,#34103f 50%,#7a1f46)}
+.join-card,.story-select-card,.lobby-players-section{background:var(--card-bg);border:1px solid #f3c96944;border-radius:28px}.lobby-players-section{background:#2a1038aa;border-style:solid}
+.qr-container,.map-qr-mini{background:var(--cream)}
+.join-instructions h3,.pin-label,.map-join-label{color:var(--soft);text-transform:none;letter-spacing:0;font-weight:500;font-size:17px;font-family:var(--body)!important}.map-join-label{font-size:14px}
+.join-url,.map-join-url{color:var(--cream);font-weight:600}.map-join-url{font-size:14px}
+.pin-display{color:var(--gold);text-shadow:0 0 34px #f3c96977;font-weight:600;font-size:66px}
+select.story-dropdown{background:#140722;border:1.5px solid #ffffff40;border-radius:16px;color:var(--cream);font-weight:500}
+.player-chip{background:#ffffff14;border:1px solid #ffffff1f;border-radius:20px}.player-chip .player-name{font-weight:500;font-size:15px;color:var(--cream)}.player-chip .avatar-mini{width:54px;height:54px}
+#screen-map{background:#34103f}
+.checkpoint{z-index:8}.checkpoint-icon svg{display:block;width:104px;height:84px;overflow:visible}.checkpoint-icon{animation:none;filter:none}
+.checkpoint-label{background:#140722d9;border:1px solid #f3c96955;color:var(--cream);font-weight:500;font-size:14px;border-radius:99px;padding:3px 14px}
+.trophy-checkpoint .checkpoint-icon svg{width:92px;height:96px}.trophy-checkpoint .checkpoint-label{background:var(--gold);color:#3a0a1d;border:0;font-weight:600;font-size:16px}
+.trophy-checkpoint .checkpoint-icon{filter:drop-shadow(0 0 26px #f3c969cc);animation:pulseTrophy 2.4s infinite ease-in-out}
+@keyframes pulseTrophy{50%{transform:scale(1.06)}}
+.lan{position:absolute;width:30px;height:46px;transform:translate(-50%,-100%);z-index:9;pointer-events:none}.lan .f{fill:#5b2f55;transition:fill .8s}.lan .g{opacity:0;transition:opacity .8s}.lan.on .f{fill:#ffcf5e}.lan.on .g{opacity:.34}
+.runner-token{width:72px;height:72px}.runner-avatar-box{width:58px;height:58px}
+.runner-name-tag{background:#140722ea;border:1px solid #ffffff45;font-weight:500;font-size:13px;border-radius:99px;color:var(--cream)}.runner-token.leader .runner-name-tag{background:var(--gold);color:#3a0a1d;border-color:var(--gold)}
+.race-sidebar,.map-join-banner{background:#1b0a28e6;border:1px solid #f3c96955;border-radius:24px}
+.sidebar-title{color:var(--gold);text-transform:none;letter-spacing:0;font-size:15.5px;font-weight:600;white-space:nowrap}.race-sidebar{width:348px}.podium-container{margin-top:92px;height:400px}
+.race-leader-item{background:#ffffff12;border:0;border-radius:16px}.race-leader-item:nth-child(1){background:#f3c96926;box-shadow:inset 0 0 0 1px #f3c96977}
+.leader-rank{color:var(--gold)}.leader-name{font-weight:500;font-size:14.500px}.leader-progress-bar{background:#140722}.leader-progress-fill{background:linear-gradient(90deg,#d1583f,#ffb347,#ffe3a0)}
+.map-join-pin{color:var(--gold);font-weight:600}
+.podium-title{font:600 52px/1.2 var(--head);color:var(--gold)}
+.podium-name{font-weight:600;font-size:23px;color:var(--cream)}.podium-score,.podium-score span{color:var(--gold-light)!important;font-weight:600!important}.podium-score span+span{color:var(--soft)!important;font-size:15px!important}
+.podium-pillar{border-radius:26px 26px 0 0;font-weight:600}.podium-1 .podium-pillar{background:linear-gradient(#f3c969,#a8602a);border:0;color:#3a0a1d;box-shadow:0 0 60px #f3c96966}.podium-2 .podium-pillar{background:linear-gradient(#c9a7bd,#5b2f55);border:0}.podium-3 .podium-pillar{background:linear-gradient(#c9713f,#651a35);border:0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
