@@ -208,7 +208,12 @@ app.get('/api/qrcode', async (req, res) => {
   }
 });
 
+/* ================= THE CARAVAN RACE =================
+   A room keeps every child by a private token, so a phone that sleeps, or a big screen that refreshes, comes back to the same place. */
 const rooms = new Map();
+const LOOK = /^t:[0-4],[0-8],[0-6],[0-3],[0-6],[0-3],[0-2],[0-5]$/;
+const AWAY_MS = 25 * 1000; // a sleeping phone stops holding up the finish after this
+const HOST_AWAY_MS = 3 * 60 * 1000;
 
 function generatePin() {
   let pin;
@@ -218,312 +223,283 @@ function generatePin() {
   return pin;
 }
 
+const newToken = () => crypto.randomBytes(16).toString('hex');
+const pickStory = (key) => {
+  questionBank = loadQuestionBank();
+  const k = Object.hasOwn(questionBank, key) ? key : (questionBank.issa_miracle ? 'issa_miracle' : Object.keys(questionBank)[0]);
+  const story = questionBank[k];
+  return story && Array.isArray(story.questions) && story.questions.length ? { key: k, story } : null;
+};
+/* the four choices are mixed for every game, so the right one is never always in the middle */
+const mixed = (q) => {
+  const order = q.options.map((_, i) => i);
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = crypto.randomInt(i + 1);
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  return { ...q, options: order.map((i) => q.options[i]), answer: order.indexOf(q.answer) };
+};
+const setStory = (room, { key, story }) => Object.assign(room, { storyKey: key, storyTitle: story.title, surah: story.surah, questions: story.questions.map(mixed) });
+const cleanName = (room, raw, self) => {
+  const base = String(raw || '').replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim();
+  const name = Array.from(base).slice(0, 16).join('') || 'Traveller';
+  const used = new Set(Array.from(room.players.values()).filter((p) => p !== self).map((p) => p.name.toLowerCase()));
+  let out = name;
+  for (let i = 2; used.has(out.toLowerCase()); i++) out = `${name} ${i}`;
+  return out;
+};
+const pub = (p) => ({ id: p.id, name: p.name, avatar: p.avatar, score: p.score, streak: p.streak, correctCount: p.correctCount, progress: p.progress, isFinished: p.finished, finishTime: p.finishTime, away: !!p.awaySince });
+const forPhones = (room) => room.questions.map((q) => ({ id: q.id, question: q.question, options: q.options }));
+const timeLeft = (room) => Math.max(0, Math.ceil((room.endsAt - Date.now()) / 1000));
+const toHost = (room, ev, data) => io.to(room.hostSocketId).emit(ev, data);
+const fresh = { score: 0, streak: 0, correctCount: 0, currentQIndex: 0, progress: 0, finished: false, finishTime: null };
+
+/* everything one phone needs to show the right screen */
+const phoneState = (room, p) => ({
+  success: true,
+  token: p.token,
+  id: p.id,
+  state: room.state,
+  storyTitle: room.storyTitle,
+  player: { ...pub(p), currentQIndex: p.currentQIndex },
+  totalQuestions: room.questions.length,
+  questions: room.state === 'RACING' ? forPhones(room) : null,
+  timeLeft: room.state === 'RACING' ? timeLeft(room) : null,
+  result: room.state === 'PODIUM' ? room.result : null
+});
+const hostState = (room) => ({
+  success: true,
+  pin: room.pin,
+  token: room.hostToken,
+  state: room.state,
+  storyKey: room.storyKey,
+  storyTitle: room.storyTitle,
+  surah: room.surah,
+  totalQuestions: room.questions.length,
+  players: Array.from(room.players.values(), pub),
+  timeLeft: room.state === 'RACING' ? timeLeft(room) : null,
+  result: room.state === 'PODIUM' ? room.result : null
+});
+
+/* the race ends once every child who is still here has finished */
+function endIfAllDone(room) {
+  if (room.state !== 'RACING') return;
+  const all = Array.from(room.players.values());
+  const here = all.filter((p) => !p.finished && !(p.awaySince && Date.now() - p.awaySince > AWAY_MS));
+  if (all.some((p) => p.finished) && !here.length) endRace(room);
+}
+
+function closeRoom(room) {
+  clearInterval(room.raceTimerInterval);
+  clearTimeout(room.hostTimer);
+  io.to(room.pin).emit('game:host_disconnected');
+  rooms.delete(room.pin);
+}
+
+function dropPlayer(room, p) {
+  clearTimeout(p.leaveTimer);
+  room.players.delete(p.id);
+  toHost(room, 'host:player_left', { playerId: p.id, playerCount: room.players.size });
+}
+
 io.on('connection', (socket) => {
-  // ================= HOST EVENTS =================
-  socket.on('host:create_game', ({ storyKey }, callback) => {
-    questionBank = loadQuestionBank();
-    const story = questionBank[storyKey] || questionBank['issa_miracle'] || Object.values(questionBank)[0];
-
-    if (!story || !story.questions || story.questions.length === 0) {
-      return callback({ success: false, error: 'No questions found for this story.' });
+  /* one bad message must never stop the whole game */
+  const on = (ev, fn) => socket.on(ev, (data, cb) => {
+    if (typeof data === 'function') { cb = data; data = {}; }
+    const reply = typeof cb === 'function' ? cb : () => {};
+    try {
+      fn(data && typeof data === 'object' ? data : {}, reply);
+    } catch (err) {
+      console.error(`[${ev}]`, err);
+      reply({ success: false, error: 'Something went wrong. Please try again.' });
     }
+  });
+  const hostRoom = (pin) => {
+    const room = rooms.get(String(pin || ''));
+    return room && room.hostSocketId === socket.id ? room : null;
+  };
+  const seat = (room, p) => {
+    if (p.socketId && p.socketId !== socket.id) {
+      const old = io.sockets.sockets.get(p.socketId);
+      if (old) { old.data.playerId = null; old.leave(room.pin); }
+    }
+    clearTimeout(p.leaveTimer);
+    p.socketId = socket.id;
+    p.awaySince = null;
+    socket.join(room.pin);
+    socket.data.pin = room.pin;
+    socket.data.playerId = p.id;
+  };
 
+  // ================= THE BIG SCREEN =================
+  on('host:create_game', ({ storyKey }, reply) => {
+    const picked = pickStory(storyKey);
+    if (!picked) return reply({ success: false, error: 'No questions found for this story.' });
     const pin = generatePin();
-    const room = {
-      pin,
-      hostSocketId: socket.id,
-      storyKey,
-      storyTitle: story.title,
-      surah: story.surah,
-      questions: story.questions,
-      state: 'LOBBY',
-      raceDuration: 360, // 6 minutes total race time
-      raceStartTime: null,
-      raceTimerInterval: null,
-      nextFinishPlace: 1,
-      players: new Map()
-    };
-
+    const room = { pin, hostSocketId: socket.id, hostToken: newToken(), state: 'LOBBY', endsAt: 0, raceTimerInterval: null, hostTimer: null, nextId: 1, players: new Map(), result: null };
+    setStory(room, picked);
     rooms.set(pin, room);
     socket.join(pin);
-
-    console.log(`[HOST] Created Race Game PIN: ${pin} | Story: ${story.title}`);
-    callback({
-      success: true,
-      pin,
-      storyTitle: story.title,
-      surah: story.surah,
-      totalQuestions: story.questions.length
-    });
+    socket.data.hostPin = pin;
+    console.log(`[HOST] Created caravan ${pin} | ${room.storyTitle}`);
+    reply(hostState(room));
   });
 
-  // Host starts the autonomous race!
-  socket.on('host:start_game', ({ pin }) => {
-    const room = rooms.get(pin);
-    if (!room || room.hostSocketId !== socket.id) return;
+  on('host:resume', ({ pin, token }, reply) => {
+    const room = rooms.get(String(pin || ''));
+    if (!room || !token || room.hostToken !== token) return reply({ success: false });
+    clearTimeout(room.hostTimer);
+    room.hostSocketId = socket.id;
+    socket.join(room.pin);
+    socket.data.hostPin = room.pin;
+    reply(hostState(room));
+  });
 
-    room.state = 'RACING';
-    room.raceStartTime = Date.now();
-
-    // Prepare questions for players (strip answer keys)
-    const sanitizedQuestions = room.questions.map(q => ({
-      id: q.id,
-      question: q.question,
-      options: q.options
-    }));
-
-    // Notify Host to show the live Map
-    io.to(room.hostSocketId).emit('race:started', {
-      totalQuestions: room.questions.length,
-      duration: room.raceDuration
-    });
-
-    // Notify each player with all questions so their phone can navigate smoothly
-    room.players.forEach((player, socketId) => {
-      io.to(socketId).emit('player:race_started', {
-        totalQuestions: room.questions.length,
-        questions: sanitizedQuestions
+  // another story: same PIN, and nobody has to join again
+  on('host:set_story', ({ pin, storyKey }, reply) => {
+    const room = hostRoom(pin), picked = pickStory(storyKey);
+    if (!room || !picked || room.state === 'RACING') return reply({ success: false });
+    setStory(room, picked);
+    if (room.state === 'PODIUM') {
+      room.state = 'LOBBY';
+      room.result = null;
+      room.players.forEach((p) => {
+        Object.assign(p, fresh);
+        if (p.awaySince) dropPlayer(room, p);
       });
-    });
+      io.to(room.pin).emit('game:lobby', { storyTitle: room.storyTitle });
+    }
+    reply(hostState(room));
+  });
 
-    // Automatic Race Countdown Timer
-    let timeLeft = room.raceDuration;
-    if (room.raceTimerInterval) clearInterval(room.raceTimerInterval);
+  on('host:remove_player', ({ pin, playerId }) => {
+    const room = hostRoom(pin), p = room && room.players.get(playerId);
+    if (!p) return;
+    io.to(p.socketId).emit('player:removed');
+    const s = io.sockets.sockets.get(p.socketId);
+    if (s) { s.data.playerId = null; s.leave(room.pin); }
+    dropPlayer(room, p);
+    endIfAllDone(room);
+  });
 
+  on('host:start_game', ({ pin, minutes }) => {
+    const room = hostRoom(pin);
+    if (!room || room.state !== 'LOBBY') return;
+    const mins = Math.max(3, Math.min(15, Math.round(Number(minutes)) || 8));
+    room.state = 'RACING';
+    room.endsAt = Date.now() + mins * 60 * 1000;
+    room.players.forEach((p) => Object.assign(p, fresh));
+    toHost(room, 'race:started', { totalQuestions: room.questions.length, duration: mins * 60, players: Array.from(room.players.values(), pub) });
+    room.players.forEach((p) => { if (p.socketId) io.to(p.socketId).emit('player:race_started', phoneState(room, p)); });
+    clearInterval(room.raceTimerInterval);
     room.raceTimerInterval = setInterval(() => {
-      timeLeft--;
-      io.to(room.pin).emit('race:timer_tick', { timeLeft });
-
-      if (timeLeft <= 0) {
-        clearInterval(room.raceTimerInterval);
-        endRace(room);
-      }
+      const left = timeLeft(room);
+      io.to(room.pin).emit('race:timer_tick', { timeLeft: left });
+      if (left <= 0) endRace(room); else endIfAllDone(room);
     }, 1000);
   });
 
-  socket.on('host:end_game', ({ pin }) => {
-    const room = rooms.get(pin);
-    if (!room || room.hostSocketId !== socket.id) return;
-    endRace(room);
+  on('host:end_game', ({ pin }) => {
+    const room = hostRoom(pin);
+    if (room && room.state === 'RACING') endRace(room);
   });
 
-  // ================= PLAYER EVENTS =================
-  socket.on('player:join', ({ pin, name, avatar }, callback) => {
-    const room = rooms.get(pin);
-    if (!room) {
-      return callback({ success: false, error: 'Game PIN not found. Please check the screen!' });
-    }
-    if (room.state === 'PODIUM') {
-      return callback({ success: false, error: 'This quest has already finished!' });
-    }
-
-    const cleanName = (name || 'Hero').trim().substring(0, 32);
-    const player = {
-      id: socket.id,
-      name: cleanName,
-      avatar: avatar || 'fez_lion',
-      score: 0,
-      streak: 0,
-      correctCount: 0,
-      currentQIndex: 0,
-      progress: 0, // 0 to 100%
-      finished: false,
-      finishTime: null,
-      lockedRank: null
-    };
-
-    room.players.set(socket.id, player);
-    socket.join(pin);
-    socket.data.pin = pin;
-
-    // Notify Host of new player
-    io.to(room.hostSocketId).emit('host:player_joined', {
-      playerCount: room.players.size,
-      player: {
-        id: player.id,
-        name: player.name,
-        avatar: player.avatar,
-        score: player.score,
-        progress: 0,
-        lockedRank: null
-      }
-    });
-
-    callback({
-      success: true,
-      player: { name: player.name, avatar: player.avatar },
-      storyTitle: room.storyTitle
-    });
-
-    // If the race has already started, immediately launch the late joiner into the race!
-    if (room.state === 'RACING') {
-      const sanitizedQuestions = room.questions.map(q => ({
-        id: q.id,
-        question: q.question,
-        options: q.options
-      }));
-      socket.emit('player:race_started', {
-        totalQuestions: room.questions.length,
-        questions: sanitizedQuestions
-      });
-    }
+  // ================= THE CHILDREN'S PHONES =================
+  on('player:join', ({ pin, name, avatar }, reply) => {
+    const room = rooms.get(String(pin || '').trim());
+    if (!room) return reply({ success: false, error: 'We cannot find that game number. Please check the big screen.' });
+    if (room.state === 'PODIUM') return reply({ success: false, error: 'This race has just finished. Wait for the next story, then join.' });
+    if (room.players.size >= 200) return reply({ success: false, error: 'This caravan is full.' });
+    const before = socket.data.playerId && socket.data.pin === room.pin && room.players.get(socket.data.playerId);
+    if (before) dropPlayer(room, before);
+    const p = { id: `p${room.nextId++}`, token: newToken(), name: cleanName(room, name), avatar: LOOK.test(avatar) ? avatar : 't:1,8,0,0,1,0,0,0', ...fresh };
+    room.players.set(p.id, p);
+    seat(room, p);
+    toHost(room, 'host:player_joined', { playerCount: room.players.size, player: pub(p) });
+    reply(phoneState(room, p));
   });
 
-  // Player answers a question in their self-paced race
-  socket.on('player:answer_question', ({ questionIndex, optionIndex, timeSpent }, callback) => {
-    const pin = socket.data.pin;
-    const room = rooms.get(pin);
-    if (!room || room.state !== 'RACING') return;
+  on('player:resume', ({ pin, token }, reply) => {
+    const room = rooms.get(String(pin || ''));
+    const p = room && token && Array.from(room.players.values()).find((x) => x.token === token);
+    if (!p) return reply({ success: false });
+    seat(room, p);
+    toHost(room, 'host:player_back', { playerId: p.id });
+    reply(phoneState(room, p));
+  });
 
-    const player = room.players.get(socket.id);
-    if (!player || player.finished) return;
+  on('player:wave', () => {
+    const room = rooms.get(socket.data.pin), p = room && room.players.get(socket.data.playerId);
+    if (!p || Date.now() - (p.waved || 0) < 900) return;
+    p.waved = Date.now();
+    toHost(room, 'host:player_wave', { playerId: p.id });
+  });
 
-    const totalQ = room.questions.length;
-    const q = room.questions[questionIndex];
-    if (!q) return;
+  on('player:answer_question', ({ questionIndex, optionIndex, timeSpent }, reply) => {
+    const room = rooms.get(socket.data.pin);
+    const p = room && room.players.get(socket.data.playerId);
+    if (!p || room.state !== 'RACING' || p.finished) return reply({ success: false });
+    // each question counts once, in order
+    if (questionIndex !== p.currentQIndex) return reply({ success: false, nextIndex: p.currentQIndex });
 
+    const totalQ = room.questions.length, q = room.questions[questionIndex];
     const isCorrect = optionIndex === q.answer;
     let points = 0;
-
     if (isCorrect) {
-      player.correctCount++;
-      player.streak++;
-      const timeBonus = Math.max(0, Math.round(500 * (1 - (timeSpent / 25))));
-      const streakBonus = Math.min(player.streak * 50, 250);
-      points = 500 + timeBonus + streakBonus;
-      player.score += points;
+      const spent = Math.max(0, Math.min(60, Number(timeSpent) || 0));
+      p.correctCount++;
+      p.streak++;
+      points = 500 + Math.max(0, Math.round(500 * (1 - spent / 25))) + Math.min(p.streak * 50, 250);
+      p.score += points;
     } else {
-      player.streak = 0;
+      p.streak = 0;
     }
-
-    // Calculate progress on the map (0% to 100%)
-    player.progress = Math.min(100, Math.round((player.correctCount / totalQ) * 100));
-    player.currentQIndex = questionIndex + 1;
-
-    const isFinished = player.currentQIndex >= totalQ;
-    if (isFinished && !player.finished) {
-      player.finished = true;
-      player.finishTime = Date.now();
+    p.progress = Math.min(100, Math.round((p.correctCount / totalQ) * 100));
+    p.currentQIndex = questionIndex + 1;
+    if (p.currentQIndex >= totalQ) {
+      p.finished = true;
+      p.finishTime = Date.now();
     }
+    const rank = getSortedPlayers(room).findIndex((x) => x.id === p.id) + 1;
 
-    // Dynamic fair ranking: 1) Most correct answers, 2) Highest score (speed bonus), 3) Earliest finish
-    const sortedNow = getSortedPlayers(room);
-    const liveRank = sortedNow.findIndex(p => p.id === player.id) + 1;
-
-    // Broadcast live map movement to Host Screen!
-    io.to(room.hostSocketId).emit('race:player_progress', {
-      playerId: player.id,
-      name: player.name,
-      avatar: player.avatar,
-      correctCount: player.correctCount,
-      progress: player.progress,
-      score: player.score,
-      streak: player.streak,
-      isFinished: player.finished,
-      finishTime: player.finishTime,
-      currentRank: liveRank
-    });
-
-    // Send answer result back to player
-    if (callback) {
-      callback({
-        isCorrect,
-        correctAnswer: q.answer,
-        pointsEarned: points,
-        totalScore: player.score,
-        correctCount: player.correctCount,
-        totalQuestions: totalQ,
-        streak: player.streak,
-        progress: player.progress,
-        isFinished,
-        currentRank: liveRank
-      });
-    }
-
-    // Check if all players completed their quest
-    let finishedCount = 0;
-    room.players.forEach(p => { if (p.finished) finishedCount++; });
-    if (finishedCount >= room.players.size && room.players.size > 0) {
-      endRace(room);
-    }
+    toHost(room, 'race:player_progress', { playerId: p.id, ...pub(p), isCorrect, currentRank: rank });
+    reply({ success: true, isCorrect, correctAnswer: q.answer, pointsEarned: points, totalScore: p.score, correctCount: p.correctCount, totalQuestions: totalQ, streak: p.streak, progress: p.progress, isFinished: p.finished, currentRank: rank });
+    endIfAllDone(room);
   });
 
   socket.on('disconnect', () => {
-    const pin = socket.data.pin;
-    if (pin && rooms.has(pin)) {
-      const room = rooms.get(pin);
-      if (room.hostSocketId === socket.id) {
-        io.to(pin).emit('game:host_disconnected');
-        rooms.delete(pin);
-      } else {
-        const p = room.players.get(socket.id);
-        room.players.delete(socket.id);
-        if (p) {
-          io.to(room.hostSocketId).emit('host:player_left', {
-            playerId: socket.id,
-            playerCount: room.players.size
-          });
-        }
-      }
+    const mine = rooms.get(socket.data.hostPin);
+    if (mine && mine.hostSocketId === socket.id) {
+      mine.hostTimer = setTimeout(() => closeRoom(mine), HOST_AWAY_MS);
+    }
+    const room = rooms.get(socket.data.pin), p = room && room.players.get(socket.data.playerId);
+    if (p && p.socketId === socket.id) {
+      p.awaySince = Date.now();
+      toHost(room, 'host:player_away', { playerId: p.id });
+      // before the race, a phone that stays away gives up its place
+      p.leaveTimer = setTimeout(() => { if (p.awaySince && room.state === 'LOBBY') dropPlayer(room, p); }, 90 * 1000);
     }
   });
 });
 
-// FAIR RANKING ALGORITHM:
-// 1. Most Correct Answers (Accuracy first!)
-// 2. Highest Score (Speed bonus on correct answers + streaks)
-// 3. Earliest finish time (Total speed tiebreaker)
+// FAIR RANKING:
+// 1. Most correct answers  2. Highest score (speed and streak bonus)  3. Earliest finish
 function getSortedPlayers(room) {
-  return Array.from(room.players.values()).sort((a, b) => {
-    if ((b.correctCount || 0) !== (a.correctCount || 0)) {
-      return (b.correctCount || 0) - (a.correctCount || 0);
-    }
-    if ((b.score || 0) !== (a.score || 0)) {
-      return (b.score || 0) - (a.score || 0);
-    }
-    return (a.finishTime || Infinity) - (b.finishTime || Infinity);
-  });
+  return Array.from(room.players.values()).sort((a, b) => (b.correctCount - a.correctCount) || (b.score - a.score) || ((a.finishTime || Infinity) - (b.finishTime || Infinity) || 0));
 }
 
 function endRace(room) {
-  if (room.raceTimerInterval) clearInterval(room.raceTimerInterval);
+  clearInterval(room.raceTimerInterval);
   if (room.state === 'PODIUM') return;
   room.state = 'PODIUM';
-
-  const sorted = getSortedPlayers(room);
-
-  // Assign official final ranks
-  sorted.forEach((p, idx) => {
-    p.finalRank = idx + 1;
-  });
-
-  const podium = sorted.slice(0, 3).map((p, idx) => ({
-    rank: idx + 1,
-    name: p.name,
-    avatar: p.avatar,
-    score: p.score,
-    correctCount: p.correctCount,
-    progress: p.progress
-  }));
-
-  io.to(room.pin).emit('race:finished', {
-    podium,
-    allStandings: sorted.map(p => ({
-      id: p.id,
-      name: p.name,
-      rank: p.finalRank,
-      score: p.score,
-      correctCount: p.correctCount,
-      progress: p.progress
-    })),
-    totalPlayers: room.players.size
-  });
+  const allStandings = getSortedPlayers(room).map((p, i) => ({ ...pub(p), rank: i + 1 }));
+  room.result = { podium: allStandings.slice(0, 3), allStandings, totalPlayers: allStandings.length, totalQuestions: room.questions.length, lit: allStandings.reduce((n, p) => n + p.correctCount, 0) };
+  io.to(room.pin).emit('race:finished', room.result);
 }
-
 server.listen(PORT, () => {
   console.log(`=======================================================`);
-  console.log(`🏆 The Storyteller Adventure Race Server Running!`);
-  console.log(`👉 Host Map Screen: http://localhost:${PORT}/host.html`);
-  console.log(`📱 Player Mobile:   http://localhost:${PORT}/`);
+  console.log(`🐪 The Caravan Race is running!`);
+  console.log(`👉 Big screen:   http://localhost:${PORT}/host.html`);
+  console.log(`📱 Phones:       http://localhost:${PORT}/`);
   console.log(`=======================================================`);
 });

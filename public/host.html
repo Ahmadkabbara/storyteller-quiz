@@ -1,1093 +1,224 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Adventure Race Map | The Storyteller Quiz Night</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/avatars.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <style>
-    :root {
-      --bg: #0B0F19;
-      --card-bg: rgba(17, 24, 39, 0.88);
-      --gold: #F59E0B;
-      --gold-light: #FDE68A;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; }
-    body {
-      background: #0B0F19;
-      color: #F8FAFC;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      user-select: none;
-    }
-
-    /* Top Brand Bar */
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 12px 35px;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(12px);
-      border-bottom: 2px solid rgba(245, 158, 11, 0.35);
-      z-index: 50;
-    }
-    .brand-left {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .brand-logo-img {
-      height: 48px;
-      width: auto;
-      object-fit: contain;
-    }
-    .brand-title {
-      font-size: 22px;
-      font-weight: 900;
-      background: linear-gradient(to right, #F59E0B, #FDE68A);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-    .brand-sub {
-      font-size: 12px;
-      color: #94A3B8;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-    }
-    .header-status-group {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .header-pin-pill {
-      background: rgba(245, 158, 11, 0.2);
-      border: 2px solid #F59E0B;
-      color: #FDE68A;
-      padding: 6px 18px;
-      border-radius: 20px;
-      font-size: 16px;
-      font-weight: 900;
-      display: none;
-      align-items: center;
-      gap: 10px;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.35);
-    }
-    .header-pin-pill .pin-code {
-      font-size: 22px;
-      font-family: 'Fredoka', sans-serif;
-      color: #FFFFFF;
-      letter-spacing: 2px;
-    }
-    .race-clock-pill {
-      background: rgba(239, 68, 68, 0.2);
-      border: 1.5px solid #EF4444;
-      color: #FCA5A5;
-      padding: 6px 18px;
-      border-radius: 20px;
-      font-size: 20px;
-      font-weight: 900;
-      font-family: 'Fredoka', sans-serif;
-      display: none;
-    }
-    .btn-finish-early {
-      background: linear-gradient(135deg, #EF4444, #B91C1C);
-      color: white;
-      border: 1.5px solid #FCA5A5;
-      border-radius: 20px;
-      padding: 7px 18px;
-      font-size: 15px;
-      font-weight: 900;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 15px rgba(239, 68, 68, 0.45);
-      transition: all 0.2s ease;
-    }
-    .btn-finish-early:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.7);
-    }
-    .story-tag {
-      background: rgba(245, 158, 11, 0.15);
-      border: 1.5px solid #F59E0B;
-      color: #FDE68A;
-      padding: 6px 16px;
-      border-radius: 20px;
-      font-weight: 700;
-      font-size: 14px;
-    }
-
-    main {
-      flex: 1;
-      display: flex;
-      position: relative;
-      height: calc(100vh - 76px);
-    }
-
-    /* ============= VIEW 1: LOBBY ============= */
-    #screen-lobby {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      padding: 25px 40px;
-      gap: 20px;
-      background: radial-gradient(circle at top center, #1E1B4B 0%, #0F172A 70%, #020617 100%);
-      z-index: 40;
-    }
-    .lobby-top {
-      display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
-      gap: 25px;
-    }
-    .join-card {
-      background: var(--card-bg);
-      border: 2px solid rgba(245, 158, 11, 0.35);
-      border-radius: 24px;
-      padding: 24px 30px;
-      display: flex;
-      align-items: center;
-      gap: 26px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .qr-container {
-      background: white;
-      padding: 10px;
-      border-radius: 16px;
-      width: 165px;
-      height: 165px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.5);
-      flex-shrink: 0;
-    }
-    .qr-container img { width: 100%; height: 100%; object-fit: contain; }
-    .join-instructions h3 {
-      font-size: 15px;
-      color: #94A3B8;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    .join-url {
-      font-size: 28px;
-      font-weight: 900;
-      color: #38BDF8;
-      margin: 4px 0 8px;
-    }
-    .pin-label {
-      font-size: 12px;
-      color: #94A3B8;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-    .pin-display {
-      font-size: 56px;
-      font-weight: 900;
-      letter-spacing: 4px;
-      color: #F59E0B;
-      text-shadow: 0 0 25px rgba(245, 158, 11, 0.5);
-      font-family: 'Fredoka', sans-serif;
-    }
-
-    .story-select-card {
-      background: var(--card-bg);
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    select.story-dropdown {
-      width: 100%;
-      background: #0F172A;
-      color: white;
-      border: 2px solid #334155;
-      padding: 12px 16px;
-      border-radius: 14px;
-      font-size: 17px;
-      font-weight: 700;
-      outline: none;
-      cursor: pointer;
-    }
-    .btn-start {
-      background: linear-gradient(135deg, #10B981, #059669);
-      color: white;
-      border: none;
-      border-radius: 16px;
-      padding: 16px 36px;
-      font-size: 24px;
-      font-weight: 900;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      box-shadow: 0 8px 25px rgba(16, 185, 129, 0.45);
-      transition: all 0.2s ease;
-    }
-    .btn-start:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(16, 185, 129, 0.65); }
-
-    .lobby-players-section {
-      flex: 1;
-      background: rgba(15, 23, 42, 0.6);
-      border: 2px dashed rgba(245, 158, 11, 0.25);
-      border-radius: 24px;
-      padding: 18px 24px;
-      display: flex;
-      flex-direction: column;
-    }
-    .players-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-    .players-count-pill {
-      background: rgba(245, 158, 11, 0.2);
-      border: 1.5px solid #F59E0B;
-      color: #FDE68A;
-      padding: 6px 18px;
-      border-radius: 20px;
-      font-size: 18px;
-      font-weight: 900;
-      font-family: 'Fredoka', sans-serif;
-    }
-    .players-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-      gap: 12px;
-      overflow-y: auto;
-      max-height: 270px;
-      padding-right: 8px;
-    }
-    .player-chip {
-      background: #1E293B;
-      border: 1.5px solid #334155;
-      border-radius: 16px;
-      padding: 10px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    .player-chip .avatar-mini { width: 44px; height: 44px; }
-    .player-chip .player-name {
-      font-size: 13px;
-      font-weight: 800;
-      color: white;
-      text-align: center;
-      width: 100%;
-      word-break: break-word;
-      white-space: normal;
-      line-height: 1.25;
-    }
-
-    /* ============= VIEW 2: THE ADVENTURE RACE MAP ============= */
-    #screen-map {
-      flex: 1;
-      position: relative;
-      background: radial-gradient(ellipse at center, #1E293B 0%, #0F172A 60%, #020617 100%);
-      overflow: hidden;
-      display: none;
-    }
-
-    /* SVG Desert Trail Background */
-    .map-canvas-container {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-
-    /* Checkpoint Markers on the Map */
-    .checkpoint {
-      position: absolute;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transform: translate(-50%, -50%);
-      z-index: 10;
-      pointer-events: none;
-    }
-    .checkpoint-icon {
-      font-size: 42px;
-      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.6));
-      animation: gentleFloat 3s ease-in-out infinite;
-    }
-    .checkpoint-label {
-      background: rgba(15, 23, 42, 0.85);
-      border: 1px solid rgba(245, 158, 11, 0.4);
-      color: #FDE68A;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 12px;
-      margin-top: 4px;
-      white-space: nowrap;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
-    }
-    .trophy-checkpoint .checkpoint-icon {
-      font-size: 64px;
-      filter: drop-shadow(0 0 25px rgba(245, 158, 11, 0.8));
-      animation: pulseTrophy 2s infinite ease-in-out;
-    }
-    .trophy-checkpoint .checkpoint-label {
-      font-size: 15px;
-      background: linear-gradient(135deg, #F59E0B, #B45309);
-      color: #FFF;
-      border: 1.5px solid #FDE68A;
-    }
-
-    /* Player Runner Tokens on Map */
-    .runner-token {
-      position: absolute;
-      width: 60px;
-      height: 60px;
-      transform: translate(-50%, -50%);
-      z-index: 20;
-      transition: left 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), top 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      pointer-events: none;
-    }
-    .runner-avatar-box {
-      width: 48px;
-      height: 48px;
-      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
-      transition: transform 0.2s ease;
-    }
-    .runner-token.moving .runner-avatar-box {
-      animation: hopRun 0.4s ease infinite;
-    }
-    .runner-name-tag {
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid #38BDF8;
-      color: white;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 2px 9px;
-      border-radius: 10px;
-      white-space: nowrap;
-      margin-top: 2px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
-    }
-    .runner-token.leader .runner-name-tag {
-      border-color: #F59E0B;
-      color: #FDE68A;
-      background: rgba(245, 158, 11, 0.25);
-    }
-
-    /* Live Race Leaderboard Sidebar - Positioned on Top-Left so the road to Trophy is crystal clear */
-    .race-sidebar {
-      position: absolute;
-      top: 25px;
-      left: 30px;
-      width: 320px;
-      background: rgba(15, 23, 42, 0.9);
-      backdrop-filter: blur(14px);
-      border: 1.5px solid rgba(245, 158, 11, 0.35);
-      border-radius: 20px;
-      padding: 16px 18px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.6);
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .sidebar-title {
-      font-size: 15px;
-      font-weight: 900;
-      color: #FDE68A;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding-bottom: 8px;
-    }
-    .race-leader-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: #1E293B;
-      border-radius: 12px;
-      padding: 8px 10px;
-      border: 1px solid rgba(255,255,255,0.05);
-      animation: slideIn 0.3s ease;
-    }
-    .race-leader-item:nth-child(1) { border-color: #F59E0B; background: rgba(245, 158, 11, 0.15); }
-    .leader-rank {
-      font-size: 15px;
-      font-weight: 900;
-      color: #FDE68A;
-      font-family: 'Fredoka', sans-serif;
-      min-width: 28px;
-    }
-    .leader-avatar { width: 32px; height: 32px; flex-shrink: 0; }
-    .leader-info { flex: 1; min-width: 0; }
-    .leader-name {
-      font-size: 13px;
-      font-weight: 800;
-      white-space: normal;
-      word-break: break-word;
-      line-height: 1.25;
-    }
-
-    /* Live Join Banner on Map Screen (for late joiners) */
-    .map-join-banner {
-      position: absolute;
-      bottom: 24px;
-      right: 28px;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(14px);
-      border: 2px solid #F59E0B;
-      border-radius: 20px;
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.65);
-      z-index: 30;
-    }
-    .map-qr-mini {
-      width: 68px;
-      height: 68px;
-      background: white;
-      padding: 5px;
-      border-radius: 12px;
-      flex-shrink: 0;
-    }
-    .map-qr-mini img { width: 100%; height: 100%; object-fit: contain; }
-    .map-join-info { display: flex; flex-direction: column; gap: 2px; }
-    .map-join-label { font-size: 11px; color: #94A3B8; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; }
-    .map-join-url { font-size: 13px; color: #38BDF8; font-weight: 800; }
-    .map-join-pin {
-      font-size: 28px;
-      font-weight: 900;
-      color: #F59E0B;
-      font-family: 'Fredoka', sans-serif;
-      letter-spacing: 2px;
-      line-height: 1.1;
-    }
-    .leader-progress-bar {
-      width: 100%;
-      height: 5px;
-      background: #334155;
-      border-radius: 3px;
-      margin-top: 4px;
-      overflow: hidden;
-    }
-    .leader-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #38BDF8, #10B981);
-      border-radius: 3px;
-      transition: width 0.4s ease;
-    }
-    .leader-score {
-      font-size: 13px;
-      font-weight: 900;
-      color: #38BDF8;
-      font-family: 'Fredoka', sans-serif;
-    }
-
-    /* ============= VIEW 3: PODIUM ============= */
-    #screen-podium {
-      position: absolute;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background: radial-gradient(circle at center, #1E1B4B 0%, #0F172A 70%, #020617 100%);
-      z-index: 60;
-      text-align: center;
-    }
-    .podium-container {
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: 30px;
-      margin-top: 40px;
-      height: 380px;
-    }
-    .podium-slot { display: flex; flex-direction: column; align-items: center; width: 200px; }
-    .podium-avatar {
-      width: 110px;
-      height: 110px;
-      margin-bottom: 12px;
-      filter: drop-shadow(0 10px 15px rgba(0,0,0,0.6));
-      animation: float 3s ease-in-out infinite;
-    }
-    .podium-name { font-size: 20px; font-weight: 800; color: white; margin-bottom: 6px; }
-    .podium-score { font-size: 18px; font-weight: 900; color: #FDE68A; font-family: 'Fredoka', sans-serif; margin-bottom: 12px; }
-    .podium-pillar {
-      width: 100%;
-      border-radius: 20px 20px 0 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 50px;
-      font-weight: 900;
-      color: white;
-      font-family: 'Fredoka', sans-serif;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-    }
-    .podium-1 .podium-pillar { height: 220px; background: linear-gradient(180deg, #F59E0B, #B45309); border: 3px solid #FDE68A; }
-    .podium-2 .podium-pillar { height: 170px; background: linear-gradient(180deg, #94A3B8, #475569); border: 3px solid #CBD5E1; }
-    .podium-3 .podium-pillar { height: 130px; background: linear-gradient(180deg, #D97706, #78350F); border: 3px solid #FBBF24; }
-
-    @keyframes hopRun {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px) rotate(4deg); }
-    }
-    @keyframes pulseTrophy {
-      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 20px rgba(245, 158, 11, 0.7)); }
-      50% { transform: scale(1.08); filter: drop-shadow(0 0 35px rgba(245, 158, 11, 1)); }
-    }
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.4); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    @keyframes float {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-  </style>
-  <link rel="stylesheet" href="/theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Caravan Race | Big screen</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 0 64 64'%3E%3Crect x='-12' width='64' height='64' rx='14' fill='%231b0a28'/%3E%3Cpath d='M12 20q8-10 16 0zM9 20h22l3 8-5 22H11L6 28zM10 52h20l2 5H8z' fill='%23f3c969'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Fraunces:opsz,wght@9..144,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/caravan-game.css">
+<script src="/socket.io/socket.io.js"></script>
+<script src="/caravan.js"></script>
+<script src="/game.js"></script>
 </head>
 <body class="big">
+<header>
+  <div class="who"><img src="/assets/logo-storyteller.png" alt=""><div><strong>The Caravan Race</strong><span>The Storyteller Ahmad Kabbara, Ottawa Uyghur Center</span></div></div>
+  <div class="tools"><span id="story"></span><b id="clock" hidden></b><button id="stop" hidden>Finish now</button><button id="snd" aria-pressed="true">Sound on</button><button id="full">Full screen</button></div>
+</header>
+<div id="link" role="status" hidden>Reconnecting. The race is safe…</div>
 
-  <!-- Top Header Bar -->
-  <header>
-    <div class="brand-left">
-      <img src="/assets/logo-storyteller.png" alt="The Storyteller" class="brand-logo-img">
-      <div>
-        <div class="brand-title">The Storyteller Ahmad Kabbara</div>
-        <div class="brand-sub">Ottawa Uyghur Center • Adventure Race 🏆</div>
-      </div>
+<main>
+  <!-- ========== the camp ========== -->
+  <section id="camp" class="view">
+    <div id="campSky"></div>
+    <div class="join">
+      <div class="qr"><img id="qr" alt="QR code to join the game"></div>
+      <div><p>Scan, or open</p><p class="url" id="url"></p><p>and type</p><p class="pin" id="pin">······</p></div>
     </div>
-    <div class="header-status-group">
-      <div class="header-pin-pill" id="headerPinPill">
-        <span>🔑 Join PIN:</span>
-        <span class="pin-code" id="headerPinCode">------</span>
-      </div>
-      <div class="race-clock-pill" id="raceClockPill">⏳ 06:00</div>
-      <button class="btn-finish-early" id="btnFinishEarly" title="End race early and go to Podium">
-        <span>🛑 Finish Race</span>
-      </button>
-      <div class="story-tag" id="headerStoryTag">📖 Select Story</div>
+    <div class="set">
+      <label for="pick">Tonight's story</label><select id="pick"></select>
+      <div class="two"><div><label for="mins">Time</label><select id="mins"><option value="5">5 minutes</option><option value="6">6 minutes</option><option value="8" selected>8 minutes</option><option value="10">10 minutes</option><option value="12">12 minutes</option></select></div><button class="gold" id="start" disabled>Bismillah, let's go</button></div>
     </div>
-  </header>
+    <div class="tents"><h2 id="count"></h2><div id="crowd"></div></div>
+  </section>
 
-  <main>
-    <!-- ================= VIEW 1: LOBBY ================= -->
-    <section id="screen-lobby">
-      <div class="lobby-top">
-        <div class="join-card">
-          <div class="qr-container">
-            <img id="qrImage" src="" alt="Scan to Play">
-          </div>
-          <div class="join-instructions">
-            <h3>Scan QR Code or visit:</h3>
-            <div class="join-url" id="joinUrlDisplay">play.thestoryteller.academy</div>
-            <div class="pin-label">Game PIN</div>
-            <div class="pin-display" id="pinDisplay">------</div>
-          </div>
-        </div>
+  <!-- ========== the road ========== -->
+  <section id="road" class="view" hidden>
+    <div id="map"><svg id="svg" aria-hidden="true"></svg><div id="news" role="status"></div><div id="depart" hidden><p lang="ar" dir="rtl">بسم الله</p><span>The caravan sets off</span></div></div>
+    <aside>
+      <div class="late"><img id="qr2" alt="QR code to join the game"><div><span>Join any time</span><b id="pin2"></b><span id="url2"></span></div></div>
+      <div class="lit"><svg viewBox="-12 0 64 62" id="litI" aria-hidden="true"></svg><div><b id="lit">0</b><span>lanterns lit together</span></div></div>
+      <h2>At the front <span id="done"></span></h2><ol id="lead"></ol>
+    </aside>
+  </section>
 
-        <div class="story-select-card">
-          <div>
-            <div style="font-size: 17px; color: #dcc4ca; font-weight: 500; margin-bottom: 8px;">Choose Story Race:</div>
-            <select id="storyDropdown" class="story-dropdown"></select>
-          </div>
-          <button id="btnStartRace" class="btn-start">
-            <span>🏁 Start Adventure Race!</span>
-          </button>
-        </div>
-      </div>
+  <!-- ========== the arrival ========== -->
+  <section id="fin" class="view" hidden>
+    <h1>The caravan has arrived</h1><p id="finP"></p>
+    <div id="pod"></div>
+    <div class="parade"><div id="par"></div></div>
+    <button class="gold" id="again">Another story</button>
+  </section>
+</main>
 
-      <div class="lobby-players-section">
-        <div class="players-header">
-          <div class="players-count-pill">Joined Adventurers: <span id="joinedCount">0</span></div>
-          <div style="color: #dcc4ca; font-size: 16px; font-weight: 500;">Kids enter nicknames & wear their red fez! 🎩</div>
-        </div>
-        <div class="players-grid" id="playersGrid"></div>
-      </div>
-    </section>
+<script>
+const $ = (id) => document.getElementById(id), G = Game, C = Caravan, KEY = 'caravan-host', L = G.LAST;
+const socket = io(), kids = new Map();
+let room = null, total = 1, state = 'LOBBY', seen = new Set();
+const show = (id) => ['camp', 'road', 'fin'].forEach((v) => { $(v).hidden = v !== id; });
+const calm = matchMedia('(prefers-reduced-motion:reduce)');
 
-    <!-- ================= VIEW 2: ADVENTURE MAP (AUTONOMOUS RACE) ================= -->
-    <section id="screen-map">
-      <div class="map-canvas-container">
-        <!-- SVG Desert Map with Winding Stone Trail -->
-        <svg id="trailSvg" width="100%" height="100%" viewBox="0 0 1000 600" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="sandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#140722" />
-              <stop offset="50%" stop-color="#34103f" />
-              <stop offset="100%" stop-color="#7a1f46" />
-            </linearGradient>
-            <!-- Path Stroke Gradient -->
-            <linearGradient id="pathGrad" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="#ff8a5c" />
-              <stop offset="50%" stop-color="#ffb347" />
-              <stop offset="100%" stop-color="#ffe3a0" />
-            </linearGradient>
-            <!-- Glowing Filter -->
-            <filter id="glow">
-              <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
-              <feMerge>
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
+/* ---------- the camp ---------- */
+$('campSky').innerHTML = `<svg viewBox="0 0 1600 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${Array.from({ length: 90 }, (_, k) => `<circle class="${k % 5 ? '' : 'star'}" cx="${(k * 988.8) % 1600}" cy="${(k * 151) % 400}" r="${k % 7 ? 1.4 : 2.4}" fill="#fff3d6" opacity="${0.35 + (k % 5) * 0.13}"/>`).join('')}<path d="M0 470Q260 350 520 440T1040 400T1600 450V700H0Z" fill="#54204f"/><g class="city on" transform="translate(800 512) scale(.76)">${C.CITY[0]()}</g>${[90, 210, 330, 1270, 1390, 1500].map((x, i) => `<g transform="translate(${x} 520)">${C.pine(0, 100 + (i % 3) * 34)}</g>`).join('')}<path d="M0 512Q400 478 800 506T1600 498V700H0Z" fill="#b7a6cf"/><path d="M0 590Q500 540 1000 588T1600 572V700H0Z" fill="#8f7ab3"/></svg>`;
+const fit = () => {
+  const c = $('crowd'), u = innerWidth && parseFloat(getComputedStyle($('count')).fontSize) / 27, n = kids.size, long = [...kids.values()].some((p) => Array.from(p.name).length > 11); if (!n || !c.clientHeight) return;
+  let k = 178 * u; for (; k > 40; k -= 2) { const per = Math.floor((c.clientWidth + 10 * u) / (k + 10 * u)); if (per && Math.ceil(n / per) * (k * 0.942 + Math.max(k * 0.105, 13.5 * u) * (long && k < 135 * u ? 2.85 : 1.65) + 2 * u) <= c.clientHeight - 16 * u) break; }
+  c.style.setProperty('--k', k + 'px');
+};
+const drawCamp = () => {
+  const n = kids.size; $('count').textContent = n ? `${n} ${n === 1 ? 'traveller' : 'travellers'} in the caravan` : 'The storyteller is waiting for his travellers';
+  $('start').disabled = !n || !room; fit();
+};
+const addCamp = (p) => {
+  if ($('c-' + p.id)) return;
+  const d = document.createElement('div'); d.className = 'kid'; d.id = 'c-' + p.id;
+  d.innerHTML = `${G.camelSvg(p.avatar)}<b>${G.plain(p.name)}</b><button aria-label="Remove ${G.plain(p.name)}" title="Remove this name">×</button>`;
+  d.querySelector('button').onclick = () => socket.emit('host:remove_player', { pin: room.pin, playerId: p.id });
+  $('crowd').appendChild(d);
+};
 
-          <!-- Desert Terrain Curves -->
-          <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140722"/><stop offset=".34" stop-color="#34103f"/><stop offset=".62" stop-color="#7a1f46"/><stop offset=".86" stop-color="#d1583f"/></linearGradient>
-          <rect width="1000" height="600" fill="url(#skyGrad)" />
-          <g id="skyStars" fill="#fff3d6"></g>
-          <path d="M 0 330 Q 180 250 390 312 T 760 268 T 1000 300 L 1000 600 L 0 600 Z" fill="#651a35" />
-          <path d="M 0 420 Q 260 340 520 398 T 1000 356 L 1000 600 L 0 600 Z" fill="#4a0f2c" />
-          <path d="M 0 520 Q 300 452 600 508 T 1000 470 L 1000 600 L 0 600 Z" fill="#34103f" />
+/* ---------- opening or coming back to a game ---------- */
+async function stories() {
+  const list = await (await fetch('/api/stories')).json();
+  $('pick').innerHTML = list.map((s) => `<option value="${G.plain(s.key)}">${G.plain(s.title)}, ${s.questionCount} questions</option>`).join('');
+  if (list.some((s) => s.key === 'issa_miracle')) $('pick').value = 'issa_miracle';
+}
+function open(r) {
+  const first = !room || room.pin !== r.pin; room = r; total = r.totalQuestions; state = r.state;
+  sessionStorage[KEY] = JSON.stringify({ pin: r.pin, token: r.token });
+  $('pin').textContent = $('pin2').textContent = r.pin; $('story').textContent = r.storyTitle; $('pick').value = r.storyKey; $('url').textContent = $('url2').textContent = location.host;
+  if (first) fetch(`/api/qrcode?pin=${r.pin}`).then((x) => x.json()).then((d) => { $('qr').src = $('qr2').src = d.qrDataUrl; });
+  kids.clear(); r.players.forEach((p) => kids.set(p.id, p));
+  $('crowd').innerHTML = ''; kids.forEach(addCamp); drawCamp();
+  if (state === 'RACING') { race(true); clock(r.timeLeft); } else if (state === 'PODIUM') arrive(r.result, true); else { bars(false); show('camp'); fit(); }
+}
+const make = () => socket.emit('host:create_game', { storyKey: $('pick').value }, (r) => (r.success ? open(r) : alert(r.error)));
+const ready = stories();
+socket.on('connect', async () => {
+  await ready; $('link').hidden = true;
+  let s = null; try { s = JSON.parse(sessionStorage[KEY] || 'null'); } catch {}
+  if (s) socket.emit('host:resume', s, (r) => (r.success ? open(r) : make())); else make();
+});
+socket.on('disconnect', () => { $('link').hidden = false; });
+$('pick').onchange = () => socket.emit('host:set_story', { pin: room.pin, storyKey: $('pick').value }, (r) => r.success && open(r));
+$('start').onclick = () => { G.sound.wake(); socket.emit('host:start_game', { pin: room.pin, minutes: +$('mins').value }); };
+let sure = 0;
+$('stop').onclick = () => { if (Date.now() - sure > 3500) { sure = Date.now(); $('stop').textContent = 'Press again to finish'; setTimeout(() => { $('stop').textContent = 'Finish now'; }, 3500); return; } sure = 0; $('stop').textContent = 'Finish now'; socket.emit('host:end_game', { pin: room.pin }); };
+$('again').onclick = () => socket.emit('host:set_story', { pin: room.pin, storyKey: $('pick').value }, (r) => r.success && open(r));
+$('snd').onclick = () => { const q = G.sound.toggle(); $('snd').textContent = q ? 'Sound off' : 'Sound on'; $('snd').setAttribute('aria-pressed', String(!q)); };
+$('full').onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {});
+document.addEventListener('fullscreenchange', () => { $('full').textContent = document.fullscreenElement ? 'Leave full screen' : 'Full screen'; });
+const bars = (on) => { $('clock').hidden = $('stop').hidden = !on; };
+const clock = (t) => { $('clock').textContent = G.clock(t); $('clock').classList.toggle('soon', t <= 30); };
 
-          <!-- The Winding Trail (Broad Sandy Road) -->
-          <path id="racePathBacking" d="M 80 510 C 180 550, 220 380, 310 410 C 400 440, 380 270, 500 260 C 620 250, 600 410, 710 390 C 820 370, 770 180, 850 170 C 890 165, 910 130, 930 115"
-                fill="none" stroke="#1b0a28" stroke-opacity=".72" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
-          <path id="racePath" d="M 80 510 C 180 550, 220 380, 310 410 C 400 440, 380 270, 500 260 C 620 250, 600 410, 710 390 C 820 370, 770 180, 850 170 C 890 165, 910 130, 930 115"
-                fill="none" stroke="url(#pathGrad)" stroke-width="12" stroke-dasharray="16 8" stroke-linecap="round" filter="url(#glow)" />
-        </svg>
+socket.on('host:player_joined', ({ player }) => { kids.set(player.id, player); G.sound.join(); addCamp(player); drawCamp(); if (state === 'RACING') { token(player); board(); } });
+const gone = (id) => { kids.delete(id); $('c-' + id)?.remove(); $('t-' + id)?.remove(); toks.delete(id); drawCamp(); if (state === 'RACING') board(); };
+socket.on('host:player_left', ({ playerId }) => gone(playerId));
+const away = (id, on) => { const p = kids.get(id); if (p) p.away = on; $('c-' + id)?.classList.toggle('away', on); $('t-' + id)?.classList.toggle('away', on); };
+socket.on('host:player_away', ({ playerId }) => away(playerId, true));
+socket.on('host:player_back', ({ playerId }) => away(playerId, false));
+socket.on('host:player_wave', ({ playerId }) => { const e = $('c-' + playerId)?.querySelector('svg'); if (e && state === 'LOBBY') { G.sound.tap(); if (!calm.matches) e.animate([{ translate: '0 0' }, { translate: '0 -24px' }, { translate: '0 0' }], { duration: 420, iterations: 2 }); } });
 
-        <!-- Checkpoints Placed Along the Way -->
-        <div class="checkpoint" style="left: 8%; top: 85%;">
-          <div class="checkpoint-icon"><svg viewBox="0 0 104 84"><path d="M52 6 96 76H8z" fill="#c2394f"/><path d="M52 6 66 76H38z" fill="#f3c969"/><path d="M52 34 61 76H43z" fill="#2a1038"/><path d="M52 6V0l14 4-14 4z" fill="#ffe3a0"/></svg></div>
-          <div class="checkpoint-label">Start Camp</div>
-        </div>
-        <div class="checkpoint" style="left: 31%; top: 68%;">
-          <div class="checkpoint-icon"><svg viewBox="0 0 104 84"><ellipse cx="52" cy="76" rx="44" ry="7" fill="#2f7fb8"/><path d="M50 74q-4-26 4-44" fill="none" stroke="#a8602a" stroke-width="7" stroke-linecap="round"/><g fill="#2b8a63"><path d="M54 30Q30 8 12 28q24-6 42 2z"/><path d="M54 30Q78 6 96 30q-24-8-42 0z"/><path d="M54 30Q30 26 22 52q14-18 32-22z"/><path d="M54 30q24-4 32 22-14-18-32-22z"/><path d="M54 30Q46 6 60 0q4 14-6 30z"/></g></svg></div>
-          <div class="checkpoint-label">Oasis Springs</div>
-        </div>
-        <div class="checkpoint" style="left: 71%; top: 65%;">
-          <div class="checkpoint-icon"><svg viewBox="0 0 104 84"><path d="M6 78V44h16v34zM82 78V44h16v34z" fill="#8a2447"/><path d="M22 78V34h60v44z" fill="#a33a55"/><path d="M34 34a18 18 0 0 1 36 0z" fill="#f3c969"/><path d="M52 16V8" stroke="#f3c969" stroke-width="3"/><path d="M42 78V60a10 10 0 0 1 20 0v18z" fill="#ffd76e"/><path d="M28 48h6v9h-6zM70 48h6v9h-6zM11 52h6v9h-6zM87 52h6v9h-6z" fill="#ffd76e"/></svg></div>
-          <div class="checkpoint-label">Old City</div>
-        </div>
-        <div class="checkpoint trophy-checkpoint" style="left: 93%; top: 19%;">
-          <div class="checkpoint-icon"><svg viewBox="0 0 92 96"><path d="M24 8h44v26a22 22 0 0 1-44 0z" fill="#f3c969"/><path d="M24 14H8c0 18 6 26 18 28M68 14h16c0 18-6 26-18 28" fill="none" stroke="#f3c969" stroke-width="6"/><path d="M40 54h12v16H40z" fill="#c9822b"/><path d="M28 70h36l5 16H23z" fill="#8a2447"/><path d="M46 17l4 8 9 1-6.500 6 1.500 9-8-4-8 4 1.500-9-6.500-6 9-1z" fill="#fff1d6"/></svg></div>
-          <div class="checkpoint-label">Golden Trophy</div>
-        </div>
+/* ---------- the road, from Ottawa to Makkah ---------- */
+const H = 850, NS = 'http://www.w3.org/2000/svg', toks = new Map();
+let W = 1250, path = null, stops = [], scale = 0.5, lead = null;
+const land = (y, a, b, h, id, am = 5) => { let d = `M-20 ${y + h}`; for (let x = -20; x <= W + 20; x += 20) d += `L${x} ${(y + am * Math.sin(x / 130 + y)).toFixed(1)}`; return `<linearGradient id="${id}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient><path d="${d}L${W + 20} ${y + h}Z" fill="url(#${id})"/>`; };
+function build() {
+  const box = $('map').getBoundingClientRect(); W = Math.round(Math.max(930, Math.min(1750, H * box.width / box.height)));
+  const l = W * 0.165, m = W * 0.5, r = W * 0.815, X = [l, m, r, r, m, l, l, m, r, m], B = [789, 789, 789, 616, 616, 616, 443, 443, 443, 200], y1 = 802, y2 = 629, y3 = 456, y4 = 300, bR = (W - 78 - r / 4) / 0.75, bL = (72 - l / 4) / 0.75;
+  const seg = [`M-60 ${y1}H${l}`, `H${m}`, `H${r}`, `C${bR} ${y1} ${bR} ${y2} ${r} ${y2}`, `H${m}`, `H${l}`, `C${bL} ${y2} ${bL} ${y3} ${l} ${y3}`, `H${m}`, `H${r}`, `C${bR} ${y3} ${bR} ${y4} ${r - 30} ${y4}H${m}`];
+  const probe = document.createElementNS(NS, 'path'); let d = ''; stops = seg.map((s) => { d += s; probe.setAttribute('d', d); return probe.getTotalLength(); }); d += `H${m - 190}`; const P = d;
+  const city = (k, s) => `<g class="city" data-k="${k}" transform="translate(${X[k]} ${B[k]}) scale(${s})">${C.CITY[k]()}</g>`;
+  const name = (k) => { const big = k === 9, w = big ? 214 : 212, x = big ? m + 262 : X[k], y = big ? 176 : B[k] + 45; return `<g class="cl ${big ? 'last' : ''}" data-k="${k}"><rect x="${x - w / 2}" y="${y - 21}" width="${w}" height="30" rx="15"/><text x="${x - 46}" y="${y + 1}" class="en">${G.CITIES[k][0]}</text><text x="${x + 56}" y="${y + 2}" class="ar">${G.CITIES[k][1]}</text></g>`; };
+  let sea = `<linearGradient id="hsea" x2="0" y2="1"><stop stop-color="#2d7f95"/><stop offset="1" stop-color="#123c5c"/></linearGradient><rect x="-20" y="680" width="${W + 40}" height="140" fill="url(#hsea)"/>`;
+  for (let k = 0; k < 4; k++) { let w = `M${-160 - k * 17} ${698 + k * 22}`; for (let x = -160; x < W + 160; x += 44) w += 'q11-6 22 0t22 0'; sea += `<path class="wave" style="animation-duration:${7 + k * 2}s" d="${w}" stroke="#a5dfe8" stroke-opacity="${0.5 - k * 0.08}" stroke-width="2.200" fill="none"/>`; }
+  $('svg').setAttribute('viewBox', `0 0 ${W} ${H}`);
+  $('svg').innerHTML = `<defs><linearGradient id="hsky" x2="0" y2="1"><stop stop-color="#140722"/><stop offset="1" stop-color="#7a1f46"/></linearGradient><radialGradient id="hgl"><stop stop-color="#ffcf5e" stop-opacity=".75"/><stop offset="1" stop-color="#ffcf5e" stop-opacity="0"/></radialGradient></defs>
+  <rect width="${W}" height="320" fill="url(#hsky)"/>${Array.from({ length: 70 }, (_, k) => `<circle class="${k % 5 ? '' : 'star'}" cx="${(k * 618) % W}" cy="${(k * 97) % 190}" r="${k % 7 ? 1.2 : 2.2}" fill="#fff3d6" opacity="${0.35 + (k % 5) * 0.13}"/>`).join('')}<g transform="translate(${W - 80} 70)"><circle r="44" fill="#ffe9b0" opacity=".09"/><circle r="25" fill="#ffe9b0"/><circle cx="10" cy="-6" r="21" fill="#25102f"/></g>
+  <ellipse cx="${m}" cy="150" rx="330" ry="150" fill="url(#hgl)" opacity=".7"/>${city(9, 0.42)}${land(198, '#eab06c', '#c26a48', 260, 'h4', 3)}${[6, 7, 8].map((k) => city(k, 0.36)).join('')}${land(440, '#d98a56', '#a84c42', 190, 'h3', 4)}${[3, 4, 5].map((k) => city(k, 0.36)).join('')}${land(613, '#c9684a', '#7a2c3e', 90, 'h2', 4)}${sea}${[0, 1, 2].map((k) => city(k, 0.36)).join('')}${land(786, '#cfc0e2', '#7a63a0', 90, 'h1', 4)}
+  <path d="${P}" class="r0"/><path d="${P}" class="r1"/><path d="${P}" class="r2" id="path"/><g id="lamps"></g>${G.CITIES.map((_, k) => name(k)).join('')}<g id="toks"></g>`;
+  path = $('path'); const at = (f) => { const k = Math.min(L - 1, Math.floor(f)); return stops[k] + (stops[k + 1] - stops[k]) * (f - k); };
+  let o = ''; for (let k = 0; k < L; k++) for (const t of [0.24, 0.5, 0.76]) { const p = path.getPointAtLength(at(k + t)); o += `<g class="lamp" data-f="${k + t}" transform="translate(${p.x - 10} ${p.y - 46}) scale(.5)"><g class="off">${C.lantern(0, '#6a4a66', 0)}</g><g class="lit">${C.lantern((k + Math.round(t * 4)) % 3, C.COL[(k + Math.round(t * 4)) % 6])}</g></g>`; }
+  $('lamps').innerHTML = o;
+}
+const lenAt = (f) => { const k = Math.min(L - 1, Math.floor(f)); return stops[k] + (stops[k + 1] - stops[k]) * (f - k); };
+/* each child keeps a small place of their own on the road, so camels do not stand on top of each other */
+const spot = (n) => { const row = (n + Math.floor(n / 9)) % 3; return { along: (((n * 5) % 9) - 4) * 28, row, down: row * 10 - 7 }; };
+function place(t, f) {
+  t.f = f; const len = Math.max(0, Math.min(path.getTotalLength(), lenAt(f) + t.along)), p = path.getPointAtLength(len), q = path.getPointAtLength(Math.min(path.getTotalLength(), len + 3)), b = path.getPointAtLength(Math.max(0, len - 3)), dx = q.x - b.x;
+  if (Math.abs(dx) > 1.2) t.flip = dx < 0;
+  t.el.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y + t.down).toFixed(1)}) scale(${scale})`);
+  t.el.firstElementChild.setAttribute('transform', t.flip ? 'scale(-1 1)' : '');
+  t.el.classList.toggle('afloat', len > stops[2] + (stops[3] - stops[2]) * 0.13 && len < stops[2] + (stops[3] - stops[2]) * 0.84);
+  t.x = p.x; t.y = p.y + t.down;
+}
+const go = (t, to, ms = 1700) => {
+  cancelAnimationFrame(t.raf); const from = t.f; if (calm.matches || document.hidden || Math.abs(to - from) < 0.001) return place(t, to);
+  t.el.classList.add('walk'); const s = performance.now();
+  const step = (now) => { const p = Math.min(1, (now - s) / ms), e = p * p * (3 - 2 * p); place(t, from + (to - from) * e); if (p < 1) t.raf = requestAnimationFrame(step); else t.el.classList.remove('walk'); };
+  t.raf = requestAnimationFrame(step);
+};
+const beast = (inner) => `<g><g class="float"><g class="sea">${C.boat[0]}</g><g class="beast">${inner}</g><g class="sea">${C.boat[1]}</g></g></g>`;
+function token(p) {
+  if (toks.has(p.id)) return; const el = document.createElementNS(NS, 'g'); el.id = 't-' + p.id; el.setAttribute('class', 'tok' + (p.away ? ' away' : ''));
+  const at = spot(+p.id.slice(1)), w = Math.max(70, Array.from(p.name).length * 21 + 40); el.innerHTML = `${beast(G.camel(p.avatar, 1))}<g class="tag" transform="translate(4 -176)"><rect x="${-w / 2}" y="-32" width="${w}" height="46" rx="23"/><text y="2">${G.plain(p.name)}</text></g>`;
+  el.dataset.row = at.row; $('toks').insertBefore(el, [...$('toks').children].find((e) => +e.dataset.row > at.row) || null); const t = { el, w, f: 0, flip: false, ...at }; toks.set(p.id, t); size(); place(t, G.along(p.correctCount, total));
+}
+const tags = () => {
+  if (state !== 'RACING') return; const put = [], many = toks.size > 18, h = 48 * scale;
+  [...toks.values()].filter((t) => !many || t.el.matches('.named,.top')).sort((a, b) => b.y - a.y || a.x - b.x).forEach((t) => {
+    const half = (t.w * scale) / 2 + 3, x = Math.max(half + 4, Math.min(W - half - 4, t.x + 4 * scale)); let y = t.y - 176 * scale, tries = 0;
+    while (tries++ < 6 && put.some((q) => Math.abs(q.x - x) < q.half + half && Math.abs(q.y - y) < h)) y -= h;
+    put.push({ x, y, half }); t.el.lastElementChild.setAttribute('transform', `translate(${((x - t.x) / scale).toFixed(1)} ${((y - t.y) / scale).toFixed(1)})`);
+  });
+};
+setInterval(tags, 500);
+const size = () => { const n = toks.size; $('toks').classList.toggle('many', n > 18); const s = n > 34 ? 0.34 : n > 20 ? 0.42 : 0.5; if (s !== scale) { scale = s; toks.forEach((t) => place(t, t.f)); } };
+/* the storyteller rides a little ahead of the first child */
+function teller() { const el = document.createElementNS(NS, 'g'); el.setAttribute('class', 'tok'); el.dataset.row = -1; el.innerHTML = beast(C.camel('#7d1b31', 1, [0, '#ffd76e']) + C.teller); $('toks').prepend(el); lead = { el, f: 0, flip: false, along: 150, down: 2 }; place(lead, 0); }
+const front = () => Math.max(0, ...Array.from(kids.values(), (p) => G.along(p.correctCount, total)));
+function lights() {
+  const f = front(); document.querySelectorAll('#lamps .lamp').forEach((e) => e.classList.toggle('on', +e.dataset.f <= f + 1e-6)); document.querySelectorAll('#svg .city,#svg .cl').forEach((e) => e.classList.toggle('on', +e.dataset.k <= f + 1e-6));
+}
+let newsT = 0;
+const news = (k, who) => { const c = G.CITIES[k]; $('news').innerHTML = `<b>${G.plain(who)} reached ${c[0]}</b><span>${c[2]}</span>`; $('news').classList.add('on'); clearTimeout(newsT); newsT = setTimeout(() => $('news').classList.remove('on'), 9000); G.sound.city(); };
 
-        <!-- Container for all running player tokens -->
-        <!-- the road's lanterns: each one lights when the first child passes it -->
-        <div id="lanternLayer" style="position: absolute; inset: 0;"></div>
-        <div id="runnersLayer" style="position: absolute; inset: 0;"></div>
-      </div>
+function race(back) {
+  state = 'RACING'; show('road'); bars(true); toks.clear(); lead = null; scale = 0.5; $('news').classList.remove('on'); build(); teller(); kids.forEach(token);
+  seen = new Set(Array.from({ length: Math.floor(front() + 1e-9) + 1 }, (_, i) => i)); place(lead, front()); lights(); board(); tags();
+  if (!back) { $('depart').hidden = false; setTimeout(() => { $('depart').hidden = true; }, calm.matches ? 1500 : 3400); G.sound.city(); }
+}
+socket.on('race:started', (r) => { total = r.totalQuestions; kids.clear(); r.players.forEach((p) => kids.set(p.id, p)); clock(r.duration); race(false); });
+socket.on('race:timer_tick', ({ timeLeft }) => { if (state === 'RACING') clock(timeLeft); });
+socket.on('race:player_progress', (d) => {
+  const p = kids.get(d.playerId); if (!p) return; Object.assign(p, d, { id: d.playerId }); if (state !== 'RACING') return; token(p); const t = toks.get(p.id);
+  if (d.isCorrect) { if (toks.size > 18) { $('toks').appendChild(t.el); t.el.classList.add('named'); clearTimeout(t.nt); t.nt = setTimeout(() => t.el.classList.remove('named'), 5000); } go(t, G.along(p.correctCount, total)); G.sound.lit(); const k = G.stopAt(p.correctCount, total); if (!seen.has(k)) { seen.add(k); setTimeout(() => news(k, p.name), 1200); } if (lead) go(lead, front(), 2000); setTimeout(lights, 1100); }
+  board();
+});
+const order = () => [...kids.values()].sort((a, b) => b.correctCount - a.correctCount || b.score - a.score || ((a.finishTime || Infinity) - (b.finishTime || Infinity) || 0));
+$('litI').innerHTML = C.lantern(0, '#ffb347');
+function board() {
+  const s = order(), n = s.filter((p) => p.isFinished).length; $('done').textContent = n ? `${n} of ${s.length} finished` : '';
+  const sum = s.reduce((a, p) => a + p.correctCount, 0); if ($('lit').textContent !== String(sum)) { $('lit').textContent = sum; $('lit').parentElement.parentElement.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.05)' }, { transform: 'scale(1)' }], 360); }
+  s.forEach((p, i) => toks.get(p.id)?.el.classList.toggle('top', i < 3 && p.correctCount > 0));
+  $('lead').innerHTML = s.slice(0, 5).map((p) => `<li><i>${G.face(p.avatar)}</i><div><b>${G.plain(p.name)}</b><span>${G.CITIES[G.stopAt(p.correctCount, total)][0]}</span></div><em>${p.correctCount}<small> of ${total}</small></em></li>`).join('');
+}
+let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { if (state === 'RACING') race(true); else fit(); }, 250); });
 
-      <!-- Live Top 5 Leaderboard Sidebar -->
-      <div class="race-sidebar">
-        <div class="sidebar-title">
-          <span>🏆 Race Leaders</span>
-          <span id="finishCounter">0 Finished</span>
-        </div>
-        <div id="sidebarList"></div>
-      </div>
-
-      <!-- Late Joiners QR & Game PIN Card on Map Screen -->
-      <div class="map-join-banner">
-        <div class="map-qr-mini">
-          <img id="mapQrImage" src="" alt="Scan to Join">
-        </div>
-        <div class="map-join-info">
-          <div class="map-join-label">Join Race Anytime!</div>
-          <div class="map-join-url" id="mapJoinUrlDisplay">play.thestoryteller.academy</div>
-          <div class="map-join-pin">PIN: <span id="mapPinDisplay">------</span></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= VIEW 3: PODIUM ================= -->
-    <section id="screen-podium">
-      <div class="podium-title">
-        🎉 Champions of the Quest! 🎉
-      </div>
-      <div class="podium-container" id="podiumContainer"></div>
-      <button onclick="location.reload()" class="btn-start" style="margin-top: 40px;">🔄 Play Another Quest</button>
-    </section>
-  </main>
-
-  <script>
-    const socket = io();
-    let currentPin = null;
-    let allPlayers = new Map(); // id -> player object
-
-    // Web Audio Sound Generator
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playBeep(freq = 440, type = 'sine', duration = 0.1) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-    function playFanfare() {
-      [523.25, 659.25, 783.99, 1046.50].forEach((freq, idx) => {
-        setTimeout(() => playBeep(freq, 'triangle', 0.25), idx * 120);
-      });
-    }
-
-    // Path geometry for map positioning (SVG path calculation)
-    let pathElement = null;
-    let pathTotalLength = 0;
-
-    function initMapGeometry() {
-      pathElement = document.getElementById('racePath');
-      if (pathElement) {
-        pathTotalLength = pathElement.getTotalLength();
-      }
-      const layer = document.getElementById('lanternLayer');
-      layer.innerHTML = '';
-      for (let i = 1; i <= 12; i++) {
-        const at = i * 7.5, pt = getPointOnTrail(at), el = document.createElement('div');
-        el.className = 'lan';
-        el.dataset.at = at;
-        el.style.left = `${pt.x}%`;
-        el.style.top = `${pt.y - 3.2}%`;
-        el.innerHTML = '<svg viewBox="0 0 30 46" width="30" height="46" overflow="visible"><circle class="g" cx="15" cy="26" r="26" fill="#ffb347" opacity=".3"/><path d="M15 0v7M9 12l6-6 6 6z" stroke="#f3c969" stroke-width="2" fill="#f3c969"/><path class="f" d="M7 13h16l3 9-4 17H8L4 22z"/><path d="M15 13v26M4 22h22" stroke="#f3c969" stroke-width="1.500"/><path d="M8 39h14v4H8z" fill="#f3c969"/></svg>';
-        layer.appendChild(el);
-      }
-      const stars = document.getElementById('skyStars');
-      stars.innerHTML = Array.from({ length: 46 }, (_, i) => `<ellipse cx="${(i * 137.5) % 1000}" cy="${(i * 61.8) % 230}" rx="${i % 4 ? 1.1 : 1.8}" ry="${i % 4 ? 1.3 : 2.1}" opacity="${0.45 + (i % 5) / 9}"/>`).join('');
-    }
-
-    /* children choose their own names, so a name is always shown as plain text */
-    const plain = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-
-    function lightLanterns() {
-      const first = Math.max(0, ...Array.from(allPlayers.values(), p => p.progress || 0));
-      document.querySelectorAll('#lanternLayer .lan').forEach(el => el.classList.toggle('on', +el.dataset.at <= first));
-    }
-
-    // Get (x, y) percentage coordinates along the winding path
-    function getPointOnTrail(progressPercent) {
-      if (!pathElement || pathTotalLength === 0) {
-        return { x: 8 + (progressPercent * 0.82), y: 83 - (progressPercent * 0.65) };
-      }
-      const clamped = Math.max(0, Math.min(100, progressPercent));
-      const dist = (clamped / 100) * pathTotalLength;
-      const pt = pathElement.getPointAtLength(dist);
-
-      // Convert SVG viewBox (1000 x 600) to percentage
-      return {
-        x: (pt.x / 1000) * 100,
-        y: (pt.y / 600) * 100
-      };
-    }
-
-    // 1. Stories setup
-    async function initStories() {
-      const res = await fetch('/api/stories');
-      const stories = await res.json();
-      const dropdown = document.getElementById('storyDropdown');
-      dropdown.innerHTML = '';
-      stories.forEach(s => {
-        const opt = document.createElement('option');
-        opt.value = s.key;
-        opt.textContent = `${s.title} (${s.questionCount} Qs)`;
-        if (s.key === 'issa_miracle') {
-          opt.selected = true;
-        }
-        dropdown.appendChild(opt);
-      });
-      if (stories.some(s => s.key === 'issa_miracle')) {
-        dropdown.value = 'issa_miracle';
-      }
-      createGame(dropdown.value);
-    }
-
-    function createGame(storyKey) {
-      socket.emit('host:create_game', { storyKey }, (res) => {
-        if (!res.success) return alert(res.error);
-        currentPin = res.pin;
-        document.getElementById('pinDisplay').textContent = currentPin;
-        document.getElementById('headerPinCode').textContent = currentPin;
-        document.getElementById('mapPinDisplay').textContent = currentPin;
-        document.getElementById('headerStoryTag').textContent = `📖 ${res.storyTitle}`;
-
-        fetch(`/api/qrcode?pin=${currentPin}`)
-          .then(r => r.json())
-          .then(data => {
-            document.getElementById('qrImage').src = data.qrDataUrl;
-            document.getElementById('mapQrImage').src = data.qrDataUrl;
-            document.getElementById('joinUrlDisplay').textContent = window.location.host;
-            document.getElementById('mapJoinUrlDisplay').textContent = window.location.host;
-          });
-      });
-    }
-
-    document.getElementById('storyDropdown').addEventListener('change', (e) => {
-      document.getElementById('playersGrid').innerHTML = '';
-      document.getElementById('joinedCount').textContent = '0';
-      allPlayers.clear();
-      createGame(e.target.value);
-    });
-
-    function spawnRunnerToken(p) {
-      const layer = document.getElementById('runnersLayer');
-      if (!layer || document.getElementById(`runner-${p.id}`)) return;
-      const token = document.createElement('div');
-      token.className = 'runner-token';
-      token.id = `runner-${p.id}`;
-
-      const pt = getPointOnTrail(p.progress || 0);
-      const jitterX = (Math.random() - 0.5) * 4;
-      const jitterY = (Math.random() - 0.5) * 6;
-      token.style.left = `${pt.x + jitterX}%`;
-      token.style.top = `${pt.y + jitterY}%`;
-
-      token.innerHTML = `
-        <div class="runner-avatar-box">${getAvatarSvg(p.avatar)}</div>
-        <div class="runner-name-tag">${plain(p.name)}</div>
-      `;
-      layer.appendChild(token);
-    }
-
-    // 2. Player joins
-    socket.on('host:player_joined', ({ playerCount, player }) => {
-      document.getElementById('joinedCount').textContent = playerCount;
-      playBeep(587.33, 'sine', 0.15);
-      allPlayers.set(player.id, player);
-
-      const chip = document.createElement('div');
-      chip.className = 'player-chip';
-      chip.id = `lobby-${player.id}`;
-      chip.innerHTML = `
-        <div class="avatar-mini">${getAvatarSvg(player.avatar)}</div>
-        <div class="player-name">${plain(player.name)}</div>
-      `;
-      document.getElementById('playersGrid').appendChild(chip);
-
-      // If race is already active on map screen, spawn their token at Start Camp immediately!
-      if (document.getElementById('screen-map').style.display === 'block') {
-        spawnRunnerToken(player);
-        updateLeaderboard();
-      }
-    });
-
-    socket.on('host:player_left', ({ playerId, playerCount }) => {
-      document.getElementById('joinedCount').textContent = playerCount;
-      allPlayers.delete(playerId);
-      const el = document.getElementById(`lobby-${playerId}`);
-      if (el) el.remove();
-      const token = document.getElementById(`runner-${playerId}`);
-      if (token) token.remove();
-      updateLeaderboard();
-    });
-
-    // 3. Host starts race (1-click, completely autonomous from here!)
-    document.getElementById('btnStartRace').addEventListener('click', () => {
-      socket.emit('host:start_game', { pin: currentPin });
-    });
-
-    // Host finishes race early
-    document.getElementById('btnFinishEarly').addEventListener('click', () => {
-      socket.emit('host:end_game', { pin: currentPin });
-    });
-
-    socket.on('race:started', () => {
-      document.getElementById('screen-lobby').style.display = 'none';
-      document.getElementById('screen-map').style.display = 'block';
-      document.getElementById('headerPinPill').style.display = 'flex';
-      document.getElementById('raceClockPill').style.display = 'block';
-      document.getElementById('btnFinishEarly').style.display = 'flex';
-
-      initMapGeometry();
-
-      // Spawn all player tokens at Start Camp (0% progress)
-      const layer = document.getElementById('runnersLayer');
-      layer.innerHTML = '';
-
-      allPlayers.forEach(p => {
-        spawnRunnerToken(p);
-      });
-
-      updateLeaderboard();
-      playFanfare();
-    });
-
-    // 4. Live Progress Update from Player Phone
-    socket.on('race:player_progress', (data) => {
-      const p = allPlayers.get(data.playerId);
-      if (p) {
-        p.progress = data.progress;
-        p.score = data.score;
-        p.streak = data.streak;
-        p.correctCount = data.correctCount;
-        p.isFinished = data.isFinished;
-        p.finishTime = data.finishTime;
-        p.currentRank = data.currentRank;
-      }
-
-      // Move player token along the winding trail
-      let token = document.getElementById(`runner-${data.playerId}`);
-      if (!token && p) {
-        spawnRunnerToken(p);
-        token = document.getElementById(`runner-${data.playerId}`);
-      }
-      if (token) {
-        token.classList.add('moving');
-        const pt = getPointOnTrail(data.progress);
-        const jitterX = (Math.random() - 0.5) * 3;
-        const jitterY = (Math.random() - 0.5) * 4;
-        token.style.left = `${pt.x + jitterX}%`;
-        token.style.top = `${pt.y + jitterY}%`;
-
-        const nameTag = token.querySelector('.runner-name-tag');
-        if (nameTag) {
-          if (data.progress >= 100) {
-            nameTag.textContent = `🏆 ${p ? p.name : data.name}`;
-          } else if (data.isFinished) {
-            nameTag.textContent = `🏁 ${p ? p.name : data.name}`;
-          } else {
-            nameTag.textContent = p ? p.name : data.name;
-          }
-        }
-
-        setTimeout(() => token.classList.remove('moving'), 800);
-      }
-
-      playBeep(659.25, 'sine', 0.08);
-      updateLeaderboard();
-    });
-
-    // 5. Timer Tick
-    socket.on('race:timer_tick', ({ timeLeft }) => {
-      const mins = Math.floor(timeLeft / 60).toString().padStart(2, '0');
-      const secs = (timeLeft % 60).toString().padStart(2, '0');
-      document.getElementById('raceClockPill').textContent = `⏳ ${mins}:${secs}`;
-    });
-
-    // Update Top 5 Leaders on Sidebar:
-    // 1. Most Correct Answers (Accuracy first!)
-    // 2. Highest Score (Speed bonus on correct answers + streaks)
-    // 3. Earliest finish time
-    function updateLeaderboard() {
-      const sorted = Array.from(allPlayers.values()).sort((a, b) => {
-        if ((b.correctCount || 0) !== (a.correctCount || 0)) {
-          return (b.correctCount || 0) - (a.correctCount || 0);
-        }
-        if ((b.score || 0) !== (a.score || 0)) {
-          return (b.score || 0) - (a.score || 0);
-        }
-        return (a.finishTime || Infinity) - (b.finishTime || Infinity);
-      });
-
-      lightLanterns();
-      const list = document.getElementById('sidebarList');
-      list.innerHTML = '';
-
-      let finishedCount = 0;
-      sorted.forEach(p => { if (p.isFinished) finishedCount++; });
-      document.getElementById('finishCounter').textContent = `${finishedCount} Finished Quest`;
-
-      sorted.slice(0, 5).forEach((p, idx) => {
-        const item = document.createElement('div');
-        item.className = 'race-leader-item';
-        item.innerHTML = `
-          <div class="leader-rank">#${idx + 1}</div>
-          <div class="leader-avatar">${getAvatarSvg(p.avatar)}</div>
-          <div class="leader-info">
-            <div class="leader-name">${plain(p.name)} ${p.streak > 2 ? '🔥' : ''}</div>
-            <div class="leader-progress-bar">
-              <div class="leader-progress-fill" style="width: ${p.progress || 0}%;"></div>
-            </div>
-          </div>
-          <div class="leader-score" style="display:flex; flex-direction:column; align-items:flex-end;">
-            <span style="font-size:14px; font-weight:600; color:#f3c969;">${(p.score || 0).toLocaleString()} pts</span>
-            <span style="font-size:12.5px; color:#dcc4ca;">${p.correctCount || 0} ✓ (${p.progress || 0}%)</span>
-          </div>
-        `;
-        list.appendChild(item);
-      });
-    }
-
-    // 6. Automatic Podium Finale
-    socket.on('race:finished', ({ podium }) => {
-      document.getElementById('screen-map').style.display = 'none';
-      document.getElementById('btnFinishEarly').style.display = 'none';
-      document.getElementById('raceClockPill').style.display = 'none';
-      document.getElementById('screen-podium').style.display = 'flex';
-
-      confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
-      setTimeout(() => confetti({ particleCount: 100, spread: 120 }), 1500);
-
-      const container = document.getElementById('podiumContainer');
-      container.innerHTML = '';
-
-      if (podium[1]) {
-        container.innerHTML += `
-          <div class="podium-slot podium-2">
-            <div class="podium-avatar">${getAvatarSvg(podium[1].avatar)}</div>
-            <div class="podium-name">${plain(podium[1].name)}</div>
-            <div class="podium-score" style="display:flex; flex-direction:column; gap:2px;">
-              <span style="font-weight:900; color:#FDE68A;">${podium[1].score.toLocaleString()} pts</span>
-              <span style="font-size:12px; color:#A7F3D0; font-weight:700;">${podium[1].correctCount || 0} Correct ✓</span>
-            </div>
-            <div class="podium-pillar">2</div>
-          </div>
-        `;
-      }
-      if (podium[0]) {
-        container.innerHTML += `
-          <div class="podium-slot podium-1">
-            <div class="podium-avatar">${getAvatarSvg(podium[0].avatar)}</div>
-            <div class="podium-name">${plain(podium[0].name)} 👑</div>
-            <div class="podium-score" style="display:flex; flex-direction:column; gap:2px;">
-              <span style="font-weight:900; color:#FDE68A; font-size:16px;">${podium[0].score.toLocaleString()} pts</span>
-              <span style="font-size:13px; color:#A7F3D0; font-weight:700;">${podium[0].correctCount || 0} Correct ✓</span>
-            </div>
-            <div class="podium-pillar">1</div>
-          </div>
-        `;
-      }
-      if (podium[2]) {
-        container.innerHTML += `
-          <div class="podium-slot podium-3">
-            <div class="podium-avatar">${getAvatarSvg(podium[2].avatar)}</div>
-            <div class="podium-name">${plain(podium[2].name)}</div>
-            <div class="podium-score" style="display:flex; flex-direction:column; gap:2px;">
-              <span style="font-weight:900; color:#FDE68A;">${podium[2].score.toLocaleString()} pts</span>
-              <span style="font-size:12px; color:#A7F3D0; font-weight:700;">${podium[2].correctCount || 0} Correct ✓</span>
-            </div>
-            <div class="podium-pillar">3</div>
-          </div>
-        `;
-      }
-    });
-
-    initStories();
-  </script>
+/* ---------- the arrival ---------- */
+function arrive(r, back) {
+  state = 'PODIUM'; bars(false); show('fin');
+  $('finP').textContent = r.totalPlayers ? `Together you lit ${r.lit} ${r.lit === 1 ? 'lantern' : 'lanterns'}. Alhamdulillah.` : 'Alhamdulillah.';
+  const pod = r.podium.filter((p) => p.correctCount), slot = (p) => p ? `<div class="slot s${p.rank}">${G.standing(p.avatar)}<b>${G.plain(p.name)}</b><span>${p.correctCount} of ${r.totalQuestions} lanterns</span><span>${p.score.toLocaleString('en')} points</span><i>${p.rank}</i></div>` : '';
+  $('pod').innerHTML = [pod[1], pod[0], pod[2]].map(slot).join('');
+  /* everyone rides past, in the order they joined: no list of last places */
+  const all = [...r.allStandings].sort((a, b) => +a.id.slice(1) - +b.id.slice(1)), boss = `<div class="kid lead"><svg viewBox="-66 -170 170 178" aria-hidden="true">${C.camel('#7d1b31', 0, [0, '#ffd76e'])}${C.teller}</svg><b>The Storyteller</b></div>`, ride = all.map((p) => `<div class="kid">${G.camelSvg(p.avatar, 0)}<b>${G.plain(p.name)}</b></div>`).reverse().join('') + boss;
+  $('par').innerHTML = ride; const wide = (all.length + 1) * 150; $('par').classList.toggle('roll', wide > innerWidth && !calm.matches); if (wide > innerWidth && !calm.matches) $('par').innerHTML = ride + ride; $('par').style.setProperty('--sec', `${Math.max(20, all.length * 3)}s`);
+  if (!back) { G.sound.arrive(); G.rise(34); }
+}
+socket.on('race:finished', (r) => { setTimeout(() => arrive(r), 1600); });
+</script>
 </body>
 </html>

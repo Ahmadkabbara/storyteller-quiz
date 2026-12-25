@@ -1,735 +1,197 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>The Storyteller Adventure Race</title>
-  
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#1b0a28">
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/avatars.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-  <style>
-    :root {
-      --bg: #0F172A;
-      --card-bg: rgba(30, 41, 59, 0.94);
-      --red: #E11D48;
-      --blue: #2563EB;
-      --yellow: #D97706;
-      --green: #059669;
-      --gold: #F59E0B;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Outfit', sans-serif; -webkit-tap-highlight-color: transparent; }
-    body {
-      background: radial-gradient(circle at top center, #1E1B4B 0%, #0F172A 70%, #020617 100%);
-      color: #F8FAFC;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      overflow-x: hidden;
-      user-select: none;
-    }
-
-    header {
-      padding: 10px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(10px);
-      border-bottom: 2px solid rgba(245, 158, 11, 0.35);
-    }
-    .header-logo-wrap { display: flex; align-items: center; gap: 10px; }
-    .header-logo-img { height: 42px; width: auto; object-fit: contain; }
-    .header-tag {
-      font-size: 11px;
-      font-weight: 800;
-      color: #FDE68A;
-      background: rgba(245, 158, 11, 0.2);
-      padding: 4px 10px;
-      border-radius: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-    }
-
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      padding: 16px;
-      max-width: 500px;
-      width: 100%;
-      margin: 0 auto;
-    }
-
-    /* ============= VIEW 1: JOIN LOBBY ============= */
-    #view-join { display: flex; flex-direction: column; gap: 16px; }
-    .brand-hero-card {
-      background: var(--card-bg);
-      border: 2px solid rgba(245, 158, 11, 0.35);
-      border-radius: 22px;
-      padding: 18px;
-      text-align: center;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-official-logo { max-width: 200px; max-height: 75px; object-fit: contain; }
-    .hero-avatar-preview { width: 75px; height: 75px; animation: bounce 2s ease-in-out infinite; }
-    .brand-hero-sub { font-size: 13px; color: #94A3B8; font-weight: 600; }
-
-    .form-group { display: flex; flex-direction: column; gap: 6px; }
-    .form-label {
-      font-size: 12px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.8px;
-      color: #CBD5E1;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .form-label .step-num {
-      background: #F59E0B;
-      color: #0F172A;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      font-weight: 900;
-      margin-right: 5px;
-    }
-    .btn-random-name {
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid #F59E0B;
-      color: #FDE68A;
-      font-size: 11px;
-      font-weight: 800;
-      padding: 3px 10px;
-      border-radius: 12px;
-      cursor: pointer;
-    }
-    input.input-field {
-      width: 100%;
-      background: #0F172A;
-      border: 2px solid #334155;
-      color: white;
-      font-size: 19px;
-      font-weight: 800;
-      padding: 12px 16px;
-      border-radius: 14px;
-      outline: none;
-      text-align: center;
-    }
-    input.input-field:focus { border-color: #F59E0B; background: #1E293B; }
-
-    .avatar-carousel {
-      display: flex;
-      gap: 10px;
-      overflow-x: auto;
-      padding: 6px 2px;
-      scroll-snap-type: x mandatory;
-      -webkit-overflow-scrolling: touch;
-    }
-    .avatar-carousel::-webkit-scrollbar { display: none; }
-    .avatar-card {
-      flex: 0 0 74px;
-      background: #1E293B;
-      border: 2px solid #334155;
-      border-radius: 16px;
-      padding: 6px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-    .avatar-card .avatar-thumb { width: 48px; height: 48px; }
-    .avatar-card .avatar-title {
-      font-size: 9px;
-      font-weight: 800;
-      color: #CBD5E1;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-    .avatar-card.selected {
-      border-color: #F59E0B;
-      background: rgba(245, 158, 11, 0.2);
-      transform: scale(1.08);
-      box-shadow: 0 0 16px rgba(245, 158, 11, 0.5);
-    }
-    .btn-join {
-      background: linear-gradient(135deg, #10B981, #059669);
-      color: white;
-      border: none;
-      border-radius: 16px;
-      padding: 16px;
-      font-size: 20px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 6px 25px rgba(16, 185, 129, 0.45);
-      margin-top: 4px;
-    }
-
-    /* ============= VIEW 2: WAITING ============= */
-    #view-waiting {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 18px;
-      height: 100%;
-    }
-    .waiting-avatar { width: 120px; height: 120px; animation: float 3s ease-in-out infinite; }
-    .waiting-name { font-size: 26px; font-weight: 900; color:#f3c969; }
-    .waiting-banner {
-      background: var(--card-bg);
-      border: 1.5px solid rgba(245, 158, 11, 0.3);
-      border-radius: 20px;
-      padding: 20px;
-      color: #94A3B8;
-      font-size: 15px;
-      line-height: 1.5;
-    }
-
-    /* ============= VIEW 3: IN-GAME SELF-PACED RACE ============= */
-    #view-race {
-      display: none;
-      flex-direction: column;
-      height: 100%;
-      gap: 12px;
-    }
-    .race-top-bar {
-      background: #1E293B;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 16px;
-      padding: 10px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .race-stats-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    .race-progress-track {
-      width: 100%;
-      height: 10px;
-      background: #0F172A;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid #334155;
-    }
-    .race-progress-bar {
-      height: 100%;
-      background: linear-gradient(90deg, #38BDF8, #10B981, #F59E0B);
-      width: 0%;
-      transition: width 0.4s ease;
-      border-radius: 10px;
-    }
-
-    /* Question Box on Phone */
-    .question-card {
-      background: var(--card-bg);
-      border: 1.5px solid rgba(255, 255, 255, 0.15);
-      border-radius: 20px;
-      padding: 18px;
-      text-align: center;
-      min-height: 90px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 25px rgba(0,0,0,0.4);
-    }
-    .question-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: #FFFFFF;
-      line-height: 1.35;
-    }
-
-    /* 4 Answer Options */
-    .options-list {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      justify-content: center;
-    }
-    .btn-option {
-      background: #1E293B;
-      border: 2px solid #334155;
-      border-radius: 16px;
-      padding: 14px 18px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      color: white;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-      transition: transform 0.1s, background 0.2s, border-color 0.2s;
-    }
-    .btn-option:active { transform: scale(0.97); }
-    .btn-option.opt-0 .opt-icon { background: #E11D48; }
-    .btn-option.opt-1 .opt-icon { background: #2563EB; }
-    .btn-option.opt-2 .opt-icon { background: #D97706; }
-    .btn-option.opt-3 .opt-icon { background: #059669; }
-
-    .opt-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-    }
-    .opt-text { flex: 1; text-align: left; }
-
-    /* Flash states */
-    .btn-option.flash-correct {
-      background: rgba(16, 185, 129, 0.3) !important;
-      border-color: #10B981 !important;
-      transform: scale(1.02);
-    }
-    .btn-option.flash-wrong {
-      background: rgba(239, 68, 68, 0.3) !important;
-      border-color: #EF4444 !important;
-    }
-
-    /* Feedback Banner */
-    .feedback-banner {
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      font-weight: 900;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-    .feedback-banner.show { opacity: 1; }
-    .feedback-banner.correct { color: #10B981; }
-    .feedback-banner.wrong { color: #EF4444; }
-
-    /* Finished Trophy Screen */
-    #view-finished {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 20px;
-      height: 100%;
-    }
-
-    @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-  </style>
-  <link rel="stylesheet" href="/theme.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Caravan Race | The Storyteller Academy</title>
+<meta name="description" content="Join the storyteller's caravan. Every right answer lights a lantern on the road from Ottawa to Makkah.">
+<meta name="theme-color" content="#140722">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 0 64 64'%3E%3Crect x='-12' width='64' height='64' rx='14' fill='%231b0a28'/%3E%3Cpath d='M12 20q8-10 16 0zM9 20h22l3 8-5 22H11L6 28zM10 52h20l2 5H8z' fill='%23f3c969'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Fraunces:opsz,wght@9..144,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/caravan-game.css">
+<script src="/socket.io/socket.io.js"></script>
+<script src="/caravan.js"></script>
+<script src="/game.js"></script>
 </head>
 <body class="phone">
+<div id="link" role="status" hidden>Finding the caravan again…</div>
 
-  <header>
-    <div class="header-logo-wrap">
-      <img src="/assets/logo-storyteller.png" alt="The Storyteller" class="header-logo-img">
-    </div>
-    <div class="header-tag">Adventure Race</div>
-  </header>
+<main>
+  <!-- ========== join ========== -->
+  <form id="join" class="view" autocomplete="off" novalidate>
+    <div class="stage" id="stage"></div>
+    <div class="ttl"><h1>Join the caravan</h1><p class="ar" lang="ar" dir="rtl">انضمَّ إلى القافلة</p></div>
+    <label class="lab" for="name">Your nickname</label>
+    <div class="row"><input id="name" maxlength="16" placeholder="Night Lantern" enterkeyhint="done"><button type="button" class="ghost" id="dice">Surprise me</button></div>
+    <div class="lab" id="lookL">Your traveller</div>
+    <div class="ready" id="ready" role="radiogroup" aria-labelledby="lookL"></div>
+    <details id="more"><summary>Change my look</summary><div id="maker"></div></details>
+    <div id="pinBox"><label class="lab" for="pin">Game number on the big screen</label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="6" placeholder="482910"></div>
+    <p class="oops" id="oops" role="alert"></p>
+    <button class="gold" id="go">Join the caravan</button>
+  </form>
 
-  <main>
-    <!-- ================= VIEW 1: JOIN ================= -->
-    <section id="view-join">
-      <div class="brand-hero-card">
-        <img src="/assets/logo-storyteller.png" alt="The Storyteller" class="brand-official-logo">
-        <div class="hero-avatar-preview" id="previewAvatarBox"></div>
-        <div class="brand-hero-sub">Enter your nickname & choose your Fez avatar to race toward the trophy! 🏆</div>
-      </div>
+  <!-- ========== waiting ========== -->
+  <section id="wait" class="view" hidden>
+    <button class="stage tall" id="waveB" aria-label="Wave to the big screen"></button>
+    <div class="ttl"><h1 id="hello"></h1><p>You are in the caravan. Look for your camel on the big screen.</p></div>
+    <div class="note"><b>Tap your camel to wave.</b><br>The road opens when the storyteller says bismillah.</div>
+  </section>
 
-      <div class="form-group">
-        <div class="form-label">
-          <span><span class="step-num">1</span> Your Nickname</span>
-          <button type="button" class="btn-random-name" id="btnRandomName">🎲 Random Name</button>
-        </div>
-        <input type="text" id="inputName" class="input-field" placeholder="Enter your nickname..." maxlength="32" autofocus>
-      </div>
+  <!-- ========== the road ========== -->
+  <section id="race" class="view" hidden>
+    <div class="strip"><svg id="strip" viewBox="0 0 400 134" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg></div>
+    <div class="bar"><span id="qn"></span><span id="next"></span><span id="left"></span></div>
+    <div class="ask"><div class="burn" id="burn"><i></i></div><p id="hint" role="status"></p><h2 id="q"></h2></div>
+    <div class="opts" id="opts"></div>
+  </section>
 
-      <div class="form-group">
-        <div class="form-label">
-          <span><span class="step-num">2</span> Choose Your Fez Avatar 🎩</span>
-        </div>
-        <div class="avatar-carousel" id="avatarCarousel"></div>
-      </div>
+  <!-- ========== the end of the road ========== -->
+  <section id="end" class="view" hidden>
+    <div class="stage tall" id="endS"></div>
+    <div class="ttl"><h1 id="endT"></h1><p id="endP"></p></div>
+    <div class="facts"><div><b id="fLit"></b><span>lanterns lit</span></div><div><b id="fPts"></b><span>points</span></div><div id="fR" hidden><b id="fRank"></b><span>place</span></div></div>
+    <div class="note" id="endN"></div>
+  </section>
+</main>
 
-      <div class="form-group">
-        <div class="form-label">
-          <span><span class="step-num">3</span> Game PIN (From Projector Screen)</span>
-        </div>
-        <input type="number" id="inputPin" class="input-field" placeholder="e.g. 482910">
-      </div>
+<script>
+const $ = (id) => document.getElementById(id), G = Game, C = Caravan, KEY = 'caravan-race';
+const store = { get: () => { try { return JSON.parse(localStorage[KEY] || '{}'); } catch { return {}; } }, set: (o) => { try { localStorage[KEY] = JSON.stringify({ ...store.get(), ...o }); } catch {} } };
+const show = (id) => { ['join', 'wait', 'race', 'end'].forEach((v) => { $(v).hidden = v !== id; }); scrollTo(0, 0); };
+const socket = io();
+let look = G.nums(store.get().look || G.pack(G.READY[Math.floor(Math.random() * G.READY.length)])), seat = null, questions = [], total = 0, idx = 0, correct = 0, score = 0, asked = 0, open = false, busy = false, timer = 0, slow = 0;
 
-      <button id="btnJoinGame" class="btn-join">🏁 Join Quest!</button>
-    </section>
+/* ---------- the night scene around a traveller ---------- */
+const stars = Array.from({ length: 34 }, (_, k) => `<circle cx="${(k * 61.8) % 400}" cy="${(k * 37.7) % 120}" r="${k % 5 ? 0.9 : 1.6}" fill="#fff3d6" opacity="${0.4 + (k % 5) * 0.13}"/>`).join('');
+const scene = (camel, city = 0, h = 200) => `<svg viewBox="0 0 400 ${h}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${stars}<g transform="translate(${h > 220 ? 312 : 338} ${h > 220 ? 52 : 42})"><circle r="30" fill="#ffe9b0" opacity=".1"/><circle r="17" fill="#ffe9b0"/><circle cx="7" cy="-4" r="14.500" fill="#1f0d31"/></g><g class="city on" transform="translate(${city === 9 ? 200 : 190} ${h - 42}) scale(${city === 9 ? 0.34 : 0.42})">${C.CITY[city]()}</g><path d="M0 ${h - 40}Q110 ${h - 54} 210 ${h - 42}T400 ${h - 46}V${h}H0Z" fill="${city < 3 ? '#a793c4' : '#b4583f'}"/><g transform="translate(${city === 9 ? 70 : 188} ${h - 14})"><g class="walk" transform="scale(.86)">${camel}</g></g></svg>`;
+const paint = () => { $('stage').innerHTML = scene(G.camel(G.pack(look), 1)); store.set({ look: G.pack(look) }); };
 
-    <!-- ================= VIEW 2: WAITING ================= -->
-    <section id="view-waiting">
-      <div class="waiting-avatar" id="waitingAvatarBox"></div>
-      <div class="waiting-name" id="waitingNameText">Hello Adventurer!</div>
-      <div class="waiting-banner">
-        🎉 <strong>You are on the Start Line!</strong><br><br>
-        Watch the big screen map at the Ottawa Uyghur Center. The race begins as soon as Ahmad starts the quest!
-      </div>
-    </section>
+/* ---------- choosing a traveller ---------- */
+const MAKER = [['Skin', 0, C.SKIN], ['Head', 1, ['Short hair', 'Curly', 'Long hair', 'Braids', 'Hijab', 'Kufi', 'Ghutra', 'Winter hat', 'Fez']], ['Head colour', 2, C.HUE], ['Clothes', 3, ['Thobe', 'Long dress', 'Hoodie', 'Vest']], ['Clothes colour', 4, C.HUE], ['Face', 5, ['Smile', 'Laugh', 'Glasses', 'No features']], ['Lantern', 6, ['Classic', 'Star', 'Round']], ['Light', 7, C.COL]];
+const sameLook = (v) => v.join() === look.join();
+const drawReady = () => { $('ready').innerHTML = G.READY.map((v, i) => `<button type="button" role="radio" aria-checked="${sameLook(v)}" aria-label="Traveller ${i + 1}" data-i="${i}">${G.face(G.pack(v))}</button>`).join(''); };
+const drawMaker = () => { $('maker').innerHTML = MAKER.map(([n, k, o]) => `<fieldset><legend>${n}</legend><div class="${o[0][0] === '#' ? 'dots' : 'chips'}">${o.map((x, i) => (x[0] === '#' ? `<button type="button" aria-label="${n} ${i + 1}" aria-pressed="${look[k] === i}" data-k="${k}" data-v="${i}" style="background:${x}"></button>` : `<button type="button" aria-pressed="${look[k] === i}" data-k="${k}" data-v="${i}">${x}</button>`)).join('')}</div></fieldset>`).join(''); };
+$('ready').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; look = [...G.READY[b.dataset.i]]; drawReady(); drawMaker(); paint(); G.sound.tap(); };
+$('maker').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; look[+b.dataset.k] = +b.dataset.v; drawReady(); drawMaker(); paint(); G.sound.tap(); };
+$('dice').onclick = () => { look = G.SIZE.map((n, i) => Math.floor(Math.random() * (i === 5 ? 3 : n))); $('name').value = G.NICK[Math.floor(Math.random() * G.NICK.length)]; drawReady(); drawMaker(); paint(); G.sound.tap(); };
 
-    <!-- ================= VIEW 3: IN-GAME SELF-PACED RACE ================= -->
-    <section id="view-race">
-      <div class="race-top-bar">
-        <div class="race-stats-row">
-          <span style="color:#dcc4ca">Question <span id="qCurrentNum" style="color:white; font-size: 15px;">1</span>/<span id="qTotalNum">30</span></span>
-          <span id="streakBadge" style="color:#ffb347;">🌟 Let's go!</span>
-          <span id="scoreBadge" style="color:#f3c969;font-size:18px;">0 pts</span>
-        </div>
-        <div class="race-progress-track">
-          <div class="race-progress-bar" id="raceProgressBar"></div>
-        </div>
-      </div>
+/* ---------- joining ---------- */
+const urlPin = (new URLSearchParams(location.search).get('pin') || '').replace(/\D/g, '').slice(0, 6);
+if (urlPin.length === 6) { $('pin').value = urlPin; $('pinBox').hidden = true; }
+$('name').value = store.get().name || '';
+const oops = (t) => { $('oops').textContent = t; };
+$('join').onsubmit = (e) => {
+  e.preventDefault(); G.sound.wake(); oops('');
+  const name = $('name').value.trim(), pin = $('pin').value.replace(/\D/g, '');
+  if (!name) { oops('Choose a nickname first, or press Surprise me.'); return $('name').focus(); }
+  if (pin.length !== 6) { oops('Type the six numbers you see on the big screen.'); $('pinBox').hidden = false; return $('pin').focus(); }
+  $('go').disabled = true;
+  socket.timeout(9000).emit('player:join', { pin, name, avatar: G.pack(look) }, (err, r) => {
+    $('go').disabled = false;
+    if (err) return oops('No answer yet. Check your internet, then try again.');
+    if (!r.success) { $('pinBox').hidden = false; return oops(r.error); }
+    seat = { pin, token: r.token }; store.set({ name, seat, at: Date.now() }); G.sound.join(); enter(r);
+  });
+};
 
-      <div class="question-card">
-        <div id="questionTimerBadge" style="display: inline-block; margin-bottom: 10px; padding: 4px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: rgba(245, 158, 11, 0.2); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.4);">⏳ Read carefully: 7s</div>
-        <div class="question-title" id="questionText">Loading quest question...</div>
-      </div>
+/* one place that shows the right screen, for a new child or one who comes back */
+function enter(r) {
+  myId = r.id; if (r.questions) questions = r.questions;
+  total = r.totalQuestions; correct = r.player.correctCount; score = r.player.score; look = G.nums(r.player.avatar);
+  $('hello').textContent = r.player.name;
+  $('waveB').innerHTML = scene(G.camel(r.player.avatar, 1), 0, 260);
+  if (r.state === 'LOBBY') return show('wait');
+  if (r.state === 'PODIUM') { finish(); return final(r.result, r.id); }
+  if (r.player.isFinished) return finish();
+  buildStrip(); show('race'); tick(r.timeLeft); ask(r.player.currentQIndex);
+}
+let myId = null;
+const back = () => { if (!seat) return; socket.timeout(8000).emit('player:resume', seat, (err, r) => { if (err) return; $('link').hidden = true; if (r.success) { myId = r.id; busy = false; enter(r); } else leave('That game has ended. Join the next one.'); }); };
+function leave(why) { seat = null; store.set({ seat: null }); clearInterval(timer); clearTimeout(slow); show('join'); oops(why); $('pinBox').hidden = false; $('pin').value = ''; }
+socket.on('connect', () => { $('link').hidden = true; const s = store.get(); if (!seat && s.seat && Date.now() - (s.at || 0) < 3 * 36e5 && (!urlPin || urlPin === s.seat.pin)) seat = s.seat; back(); });
+socket.on('disconnect', () => { if (seat) $('link').hidden = false; });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !socket.connected) socket.connect(); });
+socket.on('player:removed', () => leave('Please choose another nickname, then join again.'));
+socket.on('game:host_disconnected', () => leave('The big screen has closed this game.'));
+socket.on('game:lobby', () => { correct = 0; score = 0; clearInterval(timer); clearTimeout(slow); show('wait'); });
+let lastWave = 0;
+$('waveB').onclick = () => { if (Date.now() - lastWave < 900) return; lastWave = Date.now(); socket.emit('player:wave'); G.sound.tap(); const g = $('waveB').querySelector('.walk'); if (g.animate) g.animate([{ translate: '0 0' }, { translate: '0 -22px' }, { translate: '0 0' }], { duration: 420, iterations: 2 }); };
 
-      <div class="feedback-banner" id="feedbackBanner">✨ Awesome! Advancing on the map!</div>
+/* ---------- the little road above the question ---------- */
+const GAP = 300, BASE = 112;
+function buildStrip() {
+  const end = GAP * G.LAST;
+  let s = `<defs><linearGradient id="ssky" x2="0" y2="1"><stop stop-color="#140722"/><stop offset=".6" stop-color="#4a1a4e"/><stop offset="1" stop-color="#c2553f"/></linearGradient></defs><rect width="400" height="134" fill="url(#ssky)"/>${stars}<g id="roll">`;
+  G.CITIES.forEach((c, k) => { s += `<g class="city" data-k="${k}" transform="translate(${k * GAP} ${BASE - 6}) scale(.3)">${C.CITY[k]()}</g>`; });
+  s += `<path d="M-400 ${BASE - 8}H${GAP * 2 + 90}V134H-400Z" fill="#a793c4"/><rect x="${GAP * 2 + 90}" y="${BASE - 4}" width="${GAP - 180}" height="40" fill="#2d7f95"/><path d="M${GAP * 3 - 90} ${BASE - 8}H${end + 500}V134H${GAP * 3 - 90}Z" fill="#b4583f"/><path d="M-400 ${BASE + 1}H${GAP * 2 + 90}M${GAP * 3 - 90} ${BASE + 1}H${end + 60}" stroke="#f6dca4" stroke-width="7"/>`;
+  for (let i = 1; i <= total; i++) s += `<g class="lamp" data-i="${i}" transform="translate(${(i / total) * end - 9} ${BASE - 42}) scale(.46)"><g class="off">${C.lantern(i % 3, '#6a4a66', 0)}</g><g class="lit">${C.lantern(i % 3, C.COL[i % 6])}</g></g>`;
+  G.CITIES.forEach((c, k) => { s += `<text x="${k * GAP}" y="130" class="cname">${c[0]}</text>`; });
+  s += `</g><g id="me" transform="translate(128 ${BASE + 3}) scale(.4)"><g class="sea">${C.boat[0]}</g><g class="beast">${G.camel(G.pack(look), 1)}</g><g class="sea">${C.boat[1]}</g></g>`;
+  $('strip').innerHTML = s; moveStrip(0);
+}
+function moveStrip(walk = 1) {
+  const a = G.along(correct, total), k = G.stopAt(correct, total);
+  $('roll').style.transform = `translateX(${(128 - a * GAP).toFixed(1)}px)`;
+  document.querySelectorAll('#strip .lamp').forEach((l) => l.classList.toggle('on', +l.dataset.i <= correct));
+  document.querySelectorAll('#strip .city').forEach((l) => l.classList.toggle('on', +l.dataset.k <= k));
+  const me = $('me'), sea = a > 2.28 && a < 2.72; me.classList.toggle('afloat', sea);
+  if (walk) { me.classList.add('walk'); setTimeout(() => me.classList.remove('walk'), 1300); }
+  const n = G.toNext(correct, total); $('next').textContent = n ? `${n.need} more to ${G.CITIES[n.city][0]}` : 'You reached Makkah';
+}
+const tick = (t) => { if (t != null) { $('left').textContent = G.clock(t); $('left').classList.toggle('soon', t <= 30); } };
+socket.on('race:timer_tick', ({ timeLeft }) => tick(timeLeft));
 
-      <div class="options-list" id="optionsList">
-        <button class="btn-option opt-0" onclick="answer(0)">
-          <div class="opt-icon">▲</div>
-          <div class="opt-text" id="optText0">Option A</div>
-        </button>
-        <button class="btn-option opt-1" onclick="answer(1)">
-          <div class="opt-icon">◆</div>
-          <div class="opt-text" id="optText1">Option B</div>
-        </button>
-        <button class="btn-option opt-2" onclick="answer(2)">
-          <div class="opt-icon">●</div>
-          <div class="opt-text" id="optText2">Option C</div>
-        </button>
-        <button class="btn-option opt-3" onclick="answer(3)">
-          <div class="opt-icon">■</div>
-          <div class="opt-text" id="optText3">Option D</div>
-        </button>
-      </div>
-    </section>
+/* ---------- one question at a time ---------- */
+const SHAPE = ['M12 3 22 21H2z', 'M12 2 22 12 12 22 2 12z', 'M12 2.500a9.500 9.500 0 1 0 0 19 9.500 9.500 0 0 0 0-19z', 'M3.500 3.500h17v17h-17z'], READ = 7;
+socket.on('player:race_started', (r) => { myId = r.id; G.sound.city(); enter(r); });
+function ask(i) {
+  if (i >= questions.length) return finish();
+  const q = questions[i]; idx = i; busy = false; open = false; asked = Date.now(); clearInterval(timer); clearTimeout(slow);
+  $('qn').textContent = `${i + 1} of ${total}`; $('q').textContent = q.question; $('hint').textContent = 'Read the question'; $('hint').className = '';
+  $('opts').className = 'opts closed';
+  $('opts').innerHTML = q.options.map((o, k) => `<button class="o${k}" data-k="${k}" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${SHAPE[k]}"/></svg><span>${G.plain(o)}</span></button>`).join('');
+  const b = $('burn'); b.classList.remove('go'); void b.offsetWidth; b.style.setProperty('--t', READ + 's'); b.classList.add('go');
+  timer = setInterval(() => { if (Date.now() - asked < READ * 1000) return; clearInterval(timer); open = true; $('opts').className = 'opts'; $('opts').querySelectorAll('button').forEach((x) => { x.disabled = false; }); $('hint').textContent = 'Choose your answer'; }, 120);
+}
+$('opts').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b || !open || busy) return;
+  if (!socket.connected) { $('link').hidden = false; return; }
+  busy = true; b.classList.add('mine'); if (navigator.vibrate) navigator.vibrate(30);
+  socket.timeout(7000).emit('player:answer_question', { questionIndex: idx, optionIndex: +b.dataset.k, timeSpent: (Date.now() - asked) / 1000 }, (err, r) => {
+    if (err) return back();
+    if (!r.success) return r.nextIndex != null ? ask(r.nextIndex) : null;
+    correct = r.correctCount; score = r.totalScore; open = false;
+    const all = [...$('opts').children]; all.forEach((x, k) => x.classList.add(k === r.correctAnswer ? 'right' : 'rest')); if (!r.isCorrect) b.classList.add('wrong');
+    $('hint').className = r.isCorrect ? 'yes' : 'no';
+    $('hint').textContent = r.isCorrect ? (r.streak > 2 ? `${r.streak} lanterns in a row! +${r.pointsEarned}` : `You lit a lantern! +${r.pointsEarned}`) : 'Now you know this one. Keep going!';
+    if (r.isCorrect) { G.sound.lit(); G.rise(1, b); moveStrip(); } else G.sound.miss();
+    slow = setTimeout(() => (r.isFinished ? finish() : ask(idx + 1)), r.isCorrect ? 1300 : 2400);
+  });
+};
 
-    <!-- ================= VIEW 4: FINISHED ================= -->
-    <section id="view-finished">
-      <div id="finishedIcon" style="font-size: 72px;">🏆</div>
-      <div id="finishedTitle" style="font-size: 30px; font-weight: 900; color:#f3c969;">
-        QUEST COMPLETED!
-      </div>
-      <div id="finishedStatsBadge" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-        <span id="finishedScore" style="background:#f3c96922;border:1px solid #f3c96977;color:#f3c969; font-weight: 800; padding: 6px 16px; border-radius: 14px; font-size: 16px;">0 pts</span>
-        <span id="finishedCorrect" style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10B981; color: #A7F3D0; font-weight: 800; padding: 6px 16px; border-radius: 14px; font-size: 16px;">0 Correct ✓</span>
-      </div>
-      <div id="finishedRankBadge" style="display: none; background:#f3c969;border:0;color:#3a0a1d; font-size: 24px; font-weight: 900; padding: 10px 24px; border-radius: 20px; box-shadow: 0 8px 25px rgba(245, 158, 11, 0.5);">
-        🎯 Live Standing: #1
-      </div>
-      <div class="waiting-banner" id="finishedBannerText">
-        🌟 <strong>Fantastic Effort!</strong><br><br>
-        You have answered all questions! Look up at the big screen to watch the live race and see the final podium winners!
-      </div>
-    </section>
-  </main>
+/* ---------- the end ---------- */
+function finish() {
+  clearInterval(timer); clearTimeout(slow);
+  const k = G.stopAt(correct, total);
+  $('endS').innerHTML = scene(G.camel(G.pack(look), k < 3), k, 260); $('endT').textContent = k ? `You reached ${G.CITIES[k][0]}!` : 'You set out from Ottawa!'; $('endP').textContent = k === G.LAST ? 'You lit every lantern on the road. Alhamdulillah.' : G.CITIES[k][2];
+  $('fLit').textContent = `${correct} of ${total}`; $('fPts').textContent = score.toLocaleString('en'); $('fR').hidden = true;
+  $('endN').innerHTML = '<b>Well done, traveller.</b><br>Look up at the big screen. The caravan is still arriving.'; show('end'); if (correct) G.rise(6);
+}
+function final(res, id) {
+  if (id) myId = id;
+  const m = res && res.allStandings.find((x) => x.id === myId); if (!m) return;
+  correct = m.correctCount; score = m.score; finish();
+  $('fR').hidden = m.rank > 10; $('fRank').textContent = G.nth(m.rank);
+  $('endN').innerHTML = `<b>${m.rank <= 3 && m.correctCount ? 'Mashallah! Look for yourself at the front of the caravan.' : 'The whole caravan arrived together.'}</b><br>All of you lit ${res.lit} lanterns. Stay here for the next story, you will not need to join again.`;
+  G.sound.arrive();
+}
+socket.on('race:finished', (res) => final(res));
 
-  <script>
-    const socket = io();
-    let selectedAvatar = 'fez_lion';
-    let questionsList = [];
-    let currentIdx = 0;
-    let questionStartTime = 0;
-    let isAnswering = false;
-    let canAnswer = false;
-    let questionTimerInterval = null;
-
-    // Web Audio Sound Generator
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playBeep(freq = 523.25, type = 'sine', duration = 0.12) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    // 1. URL PIN Shortcut
-    const urlParams = new URLSearchParams(window.location.search);
-    const pinFromUrl = urlParams.get('pin');
-    if (pinFromUrl) document.getElementById('inputPin').value = pinFromUrl;
-
-    // 2. Avatars
-    function initAvatars() {
-      const carousel = document.getElementById('avatarCarousel');
-      carousel.innerHTML = '';
-      AVATARS.forEach((av, idx) => {
-        const card = document.createElement('div');
-        card.className = `avatar-card ${idx === 0 ? 'selected' : ''}`;
-        card.innerHTML = `
-          <div class="avatar-thumb">${av.svg}</div>
-          <div class="avatar-title">${av.name}</div>
-        `;
-        card.addEventListener('click', () => {
-          document.querySelectorAll('.avatar-card').forEach(c => c.classList.remove('selected'));
-          card.classList.add('selected');
-          selectedAvatar = av.id;
-          updatePreview();
-          playBeep(659.25, 'sine', 0.08);
-        });
-        carousel.appendChild(card);
-      });
-      updatePreview();
-    }
-
-    function updatePreview() {
-      document.getElementById('previewAvatarBox').innerHTML = getAvatarSvg(selectedAvatar);
-    }
-
-    document.getElementById('btnRandomName').addEventListener('click', () => {
-      document.getElementById('inputName').value = getRandomNickname();
-      playBeep(523.25, 'triangle', 0.08);
-    });
-
-    // 3. Join Game
-    document.getElementById('btnJoinGame').addEventListener('click', () => {
-      const pin = document.getElementById('inputPin').value.trim();
-      let name = document.getElementById('inputName').value.trim();
-      if (!name) {
-        alert('Please enter your nickname first!');
-        document.getElementById('inputName').focus();
-        return;
-      }
-      if (!pin) {
-        alert('Please enter the 6-digit Game PIN from the screen!');
-        document.getElementById('inputPin').focus();
-        return;
-      }
-
-      socket.emit('player:join', { pin, name, avatar: selectedAvatar }, (res) => {
-        if (!res.success) return alert(res.error);
-
-        document.getElementById('view-join').style.display = 'none';
-        document.getElementById('view-waiting').style.display = 'flex';
-
-        document.getElementById('waitingAvatarBox').innerHTML = getAvatarSvg(selectedAvatar);
-        document.getElementById('waitingNameText').textContent = res.player.name;
-
-        playBeep(783.99, 'sine', 0.2);
-      });
-    });
-
-    // 4. Race starts from Host
-    socket.on('player:race_started', ({ totalQuestions, questions }) => {
-      questionsList = questions;
-      currentIdx = 0;
-
-      document.getElementById('view-waiting').style.display = 'none';
-      document.getElementById('view-race').style.display = 'flex';
-      document.getElementById('qTotalNum').textContent = totalQuestions;
-
-      loadQuestion(0);
-    });
-
-    function loadQuestion(idx) {
-      if (idx >= questionsList.length) {
-        showFinishedScreen();
-        return;
-      }
-
-      const q = questionsList[idx];
-      currentIdx = idx;
-      isAnswering = false;
-      canAnswer = false;
-      questionStartTime = Date.now();
-
-      if (questionTimerInterval) clearInterval(questionTimerInterval);
-
-      document.getElementById('qCurrentNum').textContent = idx + 1;
-      document.getElementById('questionText').textContent = q.question;
-
-      for (let i = 0; i < 4; i++) {
-        const btn = document.querySelectorAll('.btn-option')[i];
-        btn.className = `btn-option opt-${i}`;
-        btn.style.opacity = '0.55';
-        btn.style.pointerEvents = 'none';
-        document.getElementById(`optText${i}`).textContent = q.options[i];
-      }
-
-      let secondsLeft = 7;
-      const timerBadge = document.getElementById('questionTimerBadge');
-      timerBadge.textContent = `⏳ Read carefully: ${secondsLeft}s`;
-      timerBadge.style.background = 'rgba(245, 158, 11, 0.2)';
-      timerBadge.style.color = '#FBBF24';
-      timerBadge.style.borderColor = 'rgba(245, 158, 11, 0.4)';
-
-      questionTimerInterval = setInterval(() => {
-        secondsLeft--;
-        if (secondsLeft > 0) {
-          timerBadge.textContent = `⏳ Read carefully: ${secondsLeft}s`;
-        } else {
-          clearInterval(questionTimerInterval);
-          questionTimerInterval = null;
-          canAnswer = true;
-          timerBadge.textContent = '✅ Ready! Pick your answer';
-          timerBadge.style.background = 'rgba(16, 185, 129, 0.2)';
-          timerBadge.style.color = '#34D399';
-          timerBadge.style.borderColor = 'rgba(16, 185, 129, 0.4)';
-          for (let i = 0; i < 4; i++) {
-            const btn = document.querySelectorAll('.btn-option')[i];
-            btn.style.opacity = '1';
-            btn.style.pointerEvents = 'auto';
-          }
-        }
-      }, 1000);
-
-      const feedback = document.getElementById('feedbackBanner');
-      feedback.className = 'feedback-banner';
-    }
-
-    function answer(optionIndex) {
-      if (!canAnswer || isAnswering) return;
-      isAnswering = true;
-
-      const timeSpent = Math.max(0, (Date.now() - questionStartTime) / 1000);
-      if (navigator.vibrate) navigator.vibrate(50);
-
-      socket.emit('player:answer_question', {
-        questionIndex: currentIdx,
-        optionIndex,
-        timeSpent
-      }, (result) => {
-        const btn = document.querySelectorAll('.btn-option')[optionIndex];
-        const feedback = document.getElementById('feedbackBanner');
-
-        // Update top bar stats
-        document.getElementById('scoreBadge').textContent = `${result.totalScore.toLocaleString()} pts`;
-        document.getElementById('raceProgressBar').style.width = `${result.progress}%`;
-        if (result.streak > 1) {
-          document.getElementById('streakBadge').textContent = `🔥 ${result.streak} Streak!`;
-        } else {
-          document.getElementById('streakBadge').textContent = `🏃 Questing...`;
-        }
-
-        if (result.isCorrect) {
-          btn.classList.add('flash-correct');
-          feedback.textContent = `🎉 Correct! Advancing on the map! (+${result.pointsEarned} pts)`;
-          feedback.className = 'feedback-banner show correct';
-          playBeep(880, 'sine', 0.25);
-        } else {
-          btn.classList.add('flash-wrong');
-          feedback.textContent = `💪 Keep going! Charging to the next one...`;
-          feedback.className = 'feedback-banner show wrong';
-          playBeep(260, 'square', 0.2);
-        }
-
-        // Automatic seamless transition to next question
-        setTimeout(() => {
-          if (result.isFinished || currentIdx + 1 >= questionsList.length) {
-            showFinishedScreen(result.currentRank, result.totalScore, result.correctCount, result.totalQuestions);
-          } else {
-            loadQuestion(currentIdx + 1);
-          }
-        }, 1100);
-      });
-    }
-
-    function getOrdinal(n) {
-      const s = ['th', 'st', 'nd', 'rd'];
-      const v = n % 100;
-      return n + (s[(v - 20) % 10] || s[v] || s[0]);
-    }
-
-    function showFinishedScreen(currentRank, totalScore, correctCount, totalQuestions) {
-      document.getElementById('view-waiting').style.display = 'none';
-      document.getElementById('view-race').style.display = 'none';
-      document.getElementById('view-finished').style.display = 'flex';
-
-      if (totalScore != null) {
-        document.getElementById('finishedScore').textContent = `${totalScore.toLocaleString()} pts`;
-      }
-      if (correctCount != null && totalQuestions != null) {
-        document.getElementById('finishedCorrect').textContent = `${correctCount} / ${totalQuestions} Correct ✓`;
-      }
-      if (currentRank) {
-        const badge = document.getElementById('finishedRankBadge');
-        badge.style.display = 'inline-block';
-        badge.textContent = `🎯 Live Standing: ${getOrdinal(currentRank)}`;
-      }
-
-      confetti({ particleCount: 120, spread: 80 });
-    }
-
-    socket.on('race:finished', ({ allStandings, podium }) => {
-      let myStand = null;
-      if (Array.isArray(allStandings)) {
-        myStand = allStandings.find(s => s.id === socket.id);
-      }
-      if (document.getElementById('view-finished').style.display !== 'flex') {
-        const score = myStand ? myStand.score : null;
-        const correct = myStand ? myStand.correctCount : null;
-        const total = questionsList.length;
-        const rank = myStand ? myStand.rank : null;
-        showFinishedScreen(rank, score, correct, total);
-      }
-
-      const badge = document.getElementById('finishedRankBadge');
-      badge.style.display = 'inline-block';
-      if (myStand && myStand.rank) {
-        if (myStand.rank <= 3) {
-          badge.style.background = '#f3c969';
-          badge.textContent = `👑 PODIUM WINNER! ${getOrdinal(myStand.rank)} Place!`;
-        } else {
-          badge.style.background = '#dcc4ca';
-          badge.textContent = `🏆 Final Standing: ${getOrdinal(myStand.rank)} Place!`;
-        }
-      }
-
-      const banner = document.getElementById('finishedBannerText');
-      banner.innerHTML = `
-        🎉 <strong>The Race Has Concluded!</strong><br><br>
-        Congratulations on completing the quest! Look up at the big screen for the trophy ceremony!
-      `;
-
-      confetti({ particleCount: 150, spread: 90 });
-    });
-
-    initAvatars();
-  </script>
+drawReady(); drawMaker(); paint();
+</script>
 </body>
 </html>
